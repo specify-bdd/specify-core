@@ -20,12 +20,12 @@
   },
   "dependencies": {
     "@specify-bdd/specify": "workspace:^",
-    "webdriverio": "^9"
+    "webdriverio": "^10.2.0"
   },
   "devDependencies": {
-    "@wdio/types": "^9",
-    "tsc-alias": "^1.8.16",
-    "typescript": "^5.9.3"
+    "@wdio/types": "^10.2.0",
+    "tsc-alias": "^1.9.12",
+    "typescript": "^7.0.2"
   },
   "repository": {
     "type": "git",

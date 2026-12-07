@@ -93,7 +93,7 @@ export async function changeDirectory(dirPath: string): Promise<void> {
  * Kills the currently active shell session.
  */
 export async function killCLIShell(): Promise<void> {
-    killCLIShellBySelector.call(this);
+    await killCLIShellBySelector.call(this);
 }
 
 /**
@@ -104,7 +104,7 @@ export async function killCLIShell(): Promise<void> {
  * @param index - The index of the CLI shell to kill
  */
 export async function killCLIShellByIndex(index: number): Promise<void> {
-    killCLIShellBySelector.call(this, index);
+    await killCLIShellBySelector.call(this, index);
 }
 
 /**
@@ -115,7 +115,7 @@ export async function killCLIShellByIndex(index: number): Promise<void> {
  * @param name - The name of the CLI shell to kill
  */
 export async function killCLIShellByName(name: string): Promise<void> {
-    killCLIShellBySelector.call(this, name);
+    await killCLIShellBySelector.call(this, name);
 }
 
 /**

@@ -50,7 +50,7 @@ export class QuickRef {
      */
     add(...refs: JsonObject[]): QuickRef {
         const opts = {
-            arrayMerge(targ, src) {
+            arrayMerge(targ: any, src: any) {
                 return src;
             },
             // arrayMerge(targ, src, opts) {
@@ -111,17 +111,19 @@ export class QuickRef {
         while (segments.length) {
             const segment = segments.shift();
 
-            if (typeof location !== "object") {
+            if (location === null || typeof location !== "object") {
                 throw new Error(
-                    `Invalid address: ${usedSegments.join(".")} is not an object and cannot be traversed.`,
+                    `Invalid address: ${usedSegments.join(".")} is not a traversable object.`,
                 );
+            } else if (typeof segment !== "string") {
+                throw new Error(`Invalid address: ${segment} is not a valid address segment.`);
             } else if (!(segment in location)) {
                 throw new Error(
                     `Invalid address: couldn't find "${segment}" in ${usedSegments.join(".")}.`,
                 );
             }
 
-            location = location[segment];
+            location = location[segment] as JsonObject;
             usedSegments.push(segment);
         }
 
@@ -162,12 +164,16 @@ export class QuickRef {
      *                  will retrieve the value of this.#all.foo.bar.baz.
      * @param value   - The value to set at the given address.
      */
-    setRefByAddress(address: string, value: JsonObject | JsonValue): void {
-        const keys    = address.split(".");
-        const lastKey = keys.pop();
-        const refObj  = {};
+    setRefByAddress(address: string, value: JsonValue): void {
+        const keys: string[]              = address.split(".");
+        const lastKey: string | undefined = keys.pop();
+        const refObj: JsonObject          = {};
 
         let curObj = refObj;
+
+        if (!lastKey) {
+            throw new Error(`Invalid address: ${address}`);
+        }
 
         keys.forEach((key) => {
             curObj[key] = {};
