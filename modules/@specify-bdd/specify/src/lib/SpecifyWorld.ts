@@ -3,7 +3,7 @@ import { QuickRef } from "@specify-bdd/quick-ref";
 import { World } from "@cucumber/cucumber";
 import waitFor   from "@/lib/waitFor";
 
-import type { ITestCaseHookParameter, IWorld, IWorldOptions } from "@cucumber/cucumber";
+import type { ITestCaseHookParameter, /**IWorld,**/ IWorldOptions } from "@cucumber/cucumber";
 
 import type { WaitForOptions } from "@/lib/waitFor";
 import type { CoreConfig     } from "@/types";
@@ -20,7 +20,7 @@ export interface TestCaseData {
 /**
  * Specify's custom Cucumber World class
  */
-export class SpecifyWorld extends World implements IWorld {
+export class SpecifyWorld extends World /**implements IWorld**/ {
     #quickRef: QuickRef;
 
     config?: CoreConfig;

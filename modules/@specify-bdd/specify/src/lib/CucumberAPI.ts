@@ -78,6 +78,7 @@ export class CucumberAPI {
         CucumberAPI.#logPath = await this.#logger.generateTmpLogPath("specify-test");
 
         // Append JSON output formatter for Cucumber run results
+        config.format ??= [];
         config.format.push(["json", this.#logPath]);
 
         const runConfig = (await loadConfiguration({ "provided": config })).runConfiguration;

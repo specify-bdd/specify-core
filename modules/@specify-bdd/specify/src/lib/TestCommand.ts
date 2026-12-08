@@ -111,12 +111,16 @@ export class TestCommand extends Command {
             "logPath": mergedOpts.logPath,
         });
 
-        this.cucumber = mergedOpts.cucumber;
-        this.gherkinPaths = mergedOpts.gherkinPaths;
-        this.testExecutionContextPath = mergedOpts.testExecutionContextPath;
+        this.#isRerunExecution = false;
+        this.#rerunFilePath = "";
 
-        // Cucumber formatters ensure that user's test result details are logged
-        // in some permanent form
+        // these type casts are necessary to reassure TS even though the object merge above will ensure we have default values
+        this.cucumber = mergedOpts.cucumber as Partial<IConfiguration>;
+        this.gherkinPaths = mergedOpts.gherkinPaths as string[];
+        this.testExecutionContextPath = mergedOpts.testExecutionContextPath as string;
+
+        // Cucumber formatters ensure that user's test result details are logged in some permanent form
+        this.cucumber.format ??= [];
         this.cucumber.format.push(["json", this.logPath]);
     }
 
@@ -137,6 +141,7 @@ export class TestCommand extends Command {
         if (this.debug) {
             testRes.debug = { "args": userArgs };
         }
+
 
         try {
             const cucumberConfig    = await this.#buildCucumberConfig(userArgs);
@@ -163,7 +168,7 @@ export class TestCommand extends Command {
                 ? CommandResultStatus.success
                 : CommandResultStatus.failure;
         } catch (err) {
-            if (err.message === "No tests were executed." && this.#isRerunExecution) {
+            if (err instanceof Error && err.message === "No tests were executed." && this.#isRerunExecution) {
                 err.message = "No failed tests to rerun.";
             }
 

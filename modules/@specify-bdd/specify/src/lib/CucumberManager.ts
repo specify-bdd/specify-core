@@ -245,7 +245,7 @@ export class CucumberManager {
      *
      * @returns This Cucumber manager
      */
-    setWorld(world: WorldLike): CucumberManager {
+    setWorld(world: Partial<WorldLike>): CucumberManager {
         this.cucumber.setWorldConstructor(world);
 
         return this;
