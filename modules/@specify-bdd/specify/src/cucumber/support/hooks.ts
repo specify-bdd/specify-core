@@ -17,8 +17,9 @@ import {
 import { config          } from "@/config/all";
 import { CucumberManager } from "@/lib/CucumberManager";
 
-import type { JsonObject } from "type-fest";
+import type { Jsonify, JsonObject } from "type-fest";
 
+import type { CoreConfig                 } from "@/types";
 import type { TestCaseDataLike           } from "@/lib/CucumberManager";
 import type { SpecifyWorld, TestCaseData } from "@/lib/SpecifyWorld";
 
@@ -59,7 +60,7 @@ export function register(): void {
     addBeforeScenarioHook(
         async function (this: SpecifyWorld, data: TestCaseDataLike) {
             this.config = config;
-            this.quickRef.add(...refsModules, { "config": config as unknown as JsonObject });
+            this.quickRef.add(...refsModules, { "config": config as Jsonify<CoreConfig> });
 
             // attaching this pickle (test case) to the scenario World allows us to reference its data later
             // we'll use the existing pickle data if it exists in the store, but if not, we'll initialize a new
