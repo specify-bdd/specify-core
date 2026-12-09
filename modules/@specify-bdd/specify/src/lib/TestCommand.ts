@@ -149,6 +149,9 @@ export class TestCommand extends Command {
             const cucumberEnv       = { "cwd": this.testExecutionContextPath, "debug": this.debug };
 
             if (this.debug) {
+                // without the ignore comment below, TS complains that testRes.debug might be undefined, even though it
+                // is definitely defined because we set it in the debug conditional above
+                // @ts-ignore
                 testRes.debug.cucumber = {
                     "runConfiguration": cucumberRunConfig,
                     "runEnvironment":   cucumberEnv,
@@ -160,6 +163,8 @@ export class TestCommand extends Command {
             await RerunFile.makeAbsolute(this.#rerunFilePath, process.cwd());
 
             if (this.debug) {
+                // same issue here with testRes.debug maybe but definitely not being undefined
+                // @ts-ignore
                 testRes.debug.cucumber.runResult = cucumberRes;
             }
 
@@ -189,35 +194,37 @@ export class TestCommand extends Command {
      * @throws Error
      * If any command line args are invalid for this Command.
      */
-    async #buildCucumberConfig(args: TestCommandArguments): Promise<IConfiguration> {
-        const config = merge({}, this.cucumber);
+    async #buildCucumberConfig(args: TestCommandArguments): Promise<Partial<IConfiguration>> {
+        const config  = merge({}, this.cucumber) as Partial<IConfiguration>;
+        const optKeys = Object.keys(args) as Array<keyof TestCommandArguments>
 
-        for (const optKey in args) {
+        for (const optKey of optKeys) {
             let optVal = args[optKey];
 
             switch (optKey) {
                 case "parallel":
-                    config.parallel = optVal;
+                    config.parallel = optVal as number;
                     break;
                 case "paths":
-                    config.paths = this.#parsePathArgs(optVal);
+                    config.paths = this.#parsePathArgs(optVal as string[]);
                     break;
                 case "rerun":
                     // this is handled below, needs path complete first
                     break;
                 case "rerunFile":
-                    config.format.push("rerun:" + optVal);
-                    this.#rerunFilePath = optVal;
+                    config.format ??= []; // config.format might not be initialized
+                    config.format.push("rerun:" + optVal as string);
+                    this.#rerunFilePath = optVal as string;
                     break;
                 case "retry":
-                    config.retry = optVal;
+                    config.retry = optVal as number;
                     break;
                 case "retryTag":
-                    config.retryTagFilter = optVal;
+                    config.retryTagFilter = optVal as string;
                     break;
                 case "tags":
-                    optVal = Array.isArray(optVal) ? optVal : [optVal];
-                    optVal.push(config.tags);
+                    optVal = Array.isArray(optVal) ? optVal as string[] : [optVal as string];
+                    optVal.push(...(config.tags ?? [])); // config.tags might not be initialized
                     config.tags = this.#parseTagArgs(optVal);
                     break;
                 case "watch":
