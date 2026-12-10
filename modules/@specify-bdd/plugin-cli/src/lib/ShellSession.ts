@@ -9,12 +9,12 @@ import { spawn } from "node:child_process";
 import psList    from "ps-list";
 import kill      from "tree-kill";
 
-import type { ChildProcessWithoutNullStreams, SpawnOptions } from "node:child_process";
+import type { ChildProcess, SpawnOptions } from "node:child_process";
 
 import type { SystemIOSession } from "@/interfaces/SystemIOSession";
 
 export class ShellSession implements SystemIOSession {
-    #childProcess: ChildProcessWithoutNullStreams;
+    #childProcess: ChildProcess;
 
     /**
      * Creates a new interactive shell session.
@@ -40,7 +40,12 @@ export class ShellSession implements SystemIOSession {
     async killCommand(signal: string = "SIGTERM"): Promise<void> {
         const processes      = await psList();
         const subProcess     = processes.find((proc) => proc.ppid === this.#childProcess.pid);
-        const commandProcess = processes.find((proc) => proc.ppid === subProcess.pid);
+
+        assert.ok(subProcess, `Session process PID ${this.#childProcess.pid} not found.`);
+
+        const commandProcess = processes.find((proc) => proc.ppid === subProcess?.pid);
+
+        assert.ok(commandProcess, `Command process PID ${this.#childProcess.pid} not found.`);
 
         kill(commandProcess.pid, signal);
     }
@@ -51,6 +56,8 @@ export class ShellSession implements SystemIOSession {
      * @param signal - The system signal to pass to kill()
      */
     killSession(signal: string = "SIGTERM"): void {
+        assert.ok(this.#childProcess.pid, `Session process PID missing.`);
+
         kill(this.#childProcess.pid, signal);
     }
 
@@ -69,7 +76,7 @@ export class ShellSession implements SystemIOSession {
      * @param callback - function that receives error data as a string
      */
     onError(callback: (data: string) => void): void {
-        this.#childProcess.stderr.on("data", (data: Buffer) => callback(data.toString("utf8")));
+        this.#childProcess.stderr?.on("data", (data: Buffer) => callback(data.toString("utf8")));
     }
 
     /**
@@ -78,7 +85,7 @@ export class ShellSession implements SystemIOSession {
      * @param callback - function that receives output data as a string.
      */
     onOutput(callback: (data: string) => void): void {
-        this.#childProcess.stdout.on("data", (data: Buffer) => callback(data.toString("utf8")));
+        this.#childProcess.stdout?.on("data", (data: Buffer) => callback(data.toString("utf8")));
     }
 
     /**
@@ -91,6 +98,6 @@ export class ShellSession implements SystemIOSession {
     write(input: string, appendNewline: boolean = true): void {
         const endOfLine = appendNewline ? "\n" : "";
 
-        this.#childProcess.stdin.write(`${input}${endOfLine}`);
+        this.#childProcess.stdin?.write(`${input}${endOfLine}`);
     }
 }

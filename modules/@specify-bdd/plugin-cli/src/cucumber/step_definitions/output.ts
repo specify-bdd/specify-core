@@ -11,6 +11,10 @@ import assert, { AssertionError } from "node:assert/strict";
 
 import { IOStream } from "@/lib/SessionManager";
 
+import type { SpecifyWorld } from "@specify-bdd/specify";
+
+import type { CLIData } from "@/types/cli";
+
 export function register(): void {
     defineStep("When [I wait/the user waits] for terminal output", waitForAnyOutput, {
         "timeout": 60000,
@@ -108,11 +112,15 @@ export function register(): void {
  * @throws AssertionError
  * If the last command produced any output
  */
-export function verifyEmptyOutput(): void {
+export function verifyEmptyOutput(this: SpecifyWorld): void {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
     assert.ok(
-        !this.cli.manager.output,
+        !cli.manager.output,
         new AssertionError({
-            "message": `Expected no command output.  Output:\n${this.cli.manager.output}`,
+            "message": `Expected no command output.  Output:\n${cli.manager.output}`,
         }),
     );
 }
@@ -127,10 +135,14 @@ export function verifyEmptyOutput(): void {
  * @throws Error
  * If the output does not contain the given string
  */
-export async function verifyIncludesOutput(text: string): Promise<void> {
-    await this.waitFor(() => this.cli.manager.output.includes(text), {
+export async function verifyIncludesOutput(this: SpecifyWorld, text: string): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await this.waitFor(() => cli.manager!.output?.includes(text) || false, {
         "error": Error(
-            `Command output did not include the expected string.\nExpected: ${text}\nOutput:\n${this.cli.manager.output}`,
+            `Command output did not include the expected string.\nExpected: ${text}\nOutput:\n${cli.manager.output}`,
         ),
     });
 }
@@ -145,10 +157,14 @@ export async function verifyIncludesOutput(text: string): Promise<void> {
  * @throws Error
  * If no matches for the regexp pattern were found
  */
-export async function verifyMatchingOutput(pattern: RegExp): Promise<void> {
-    await this.waitFor(() => pattern.test(this.cli.manager.output), {
+export async function verifyMatchingOutput(this: SpecifyWorld, pattern: RegExp): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await this.waitFor(() => pattern.test(cli.manager!.output || ""), {
         "error": Error(
-            `Command output did not match the specified pattern. Output:\n${this.cli.manager.output}`,
+            `Command output did not match the specified pattern. Output:\n${cli.manager.output}`,
         ),
     });
 }
@@ -164,10 +180,14 @@ export async function verifyMatchingOutput(pattern: RegExp): Promise<void> {
  * @throws Error
  * If the output contains the given string
  */
-export async function verifyNoIncludingOutput(text: string): Promise<void> {
-    await this.waitFor(() => !this.cli.manager.output.includes(text), {
+export async function verifyNoIncludingOutput(this: SpecifyWorld, text: string): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await this.waitFor(() => !cli.manager!.output?.includes(text) || false, {
         "error": Error(
-            `Command output included the unexpected string.\nUnexpected: ${text}\nOutput:\n${this.cli.manager.output}`,
+            `Command output included the unexpected string.\nUnexpected: ${text}\nOutput:\n${cli.manager.output}`,
         ),
     });
 }
@@ -183,10 +203,14 @@ export async function verifyNoIncludingOutput(text: string): Promise<void> {
  * @throws Error
  * If the output matches the pattern
  */
-export async function verifyNoMatchingOutput(pattern: RegExp): Promise<void> {
-    await this.waitFor(() => !pattern.test(this.cli.manager.output), {
+export async function verifyNoMatchingOutput(this: SpecifyWorld, pattern: RegExp): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await this.waitFor(() => !pattern.test(cli.manager!.output || ""), {
         "error": Error(
-            `Command output matched the specified pattern. Output:\n${this.cli.manager.output}`,
+            `Command output matched the specified pattern. Output:\n${cli.manager.output}`,
         ),
     });
 }
@@ -202,10 +226,14 @@ export async function verifyNoMatchingOutput(pattern: RegExp): Promise<void> {
  * @throws Error
  * If the output does not exactly equal the expected string
  */
-export async function verifyOutputIs(expected: string): Promise<void> {
-    await this.waitFor(() => this.cli.manager.output.trim() === expected, {
+export async function verifyOutputIs(this: SpecifyWorld, expected: string): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await this.waitFor(() => cli.manager!.output?.trim() === expected, {
         "error": Error(
-            `Expected output to be exactly: ${expected}\nActual:\n${this.cli.manager.output}`,
+            `Expected output to be exactly: ${expected}\nActual:\n${cli.manager.output}`,
         ),
     });
 }
@@ -221,8 +249,12 @@ export async function verifyOutputIs(expected: string): Promise<void> {
  * @throws Error
  * If the output exactly equals the given string
  */
-export async function verifyOutputIsNot(expected: string): Promise<void> {
-    await this.waitFor(() => this.cli.manager.output.trim() !== expected, {
+export async function verifyOutputIsNot(this: SpecifyWorld, expected: string): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await this.waitFor(() => cli.manager!.output?.trim() !== expected, {
         "error": Error(`Command output was exactly: ${expected}`),
     });
 }
@@ -232,7 +264,7 @@ export async function verifyOutputIsNot(expected: string): Promise<void> {
  *
  * Waits until the active shell produces any terminal output.
  */
-export async function waitForAnyOutput(): Promise<void> {
+export async function waitForAnyOutput(this: SpecifyWorld): Promise<void> {
     await waitForOutput.call(this);
 }
 
@@ -243,7 +275,7 @@ export async function waitForAnyOutput(): Promise<void> {
  *
  * @param text - The literal string to wait for in the output
  */
-export async function waitForIncludingOutput(text: string): Promise<void> {
+export async function waitForIncludingOutput(this: SpecifyWorld, text: string): Promise<void> {
     await waitForOutput.call(this, IOStream.ANY, new RegExp(escapeRegExp(text)));
 }
 
@@ -254,7 +286,7 @@ export async function waitForIncludingOutput(text: string): Promise<void> {
  *
  * @param text - The literal string to wait for in the output
  */
-export async function waitForIncludingOutputOnSTDERR(text: string): Promise<void> {
+export async function waitForIncludingOutputOnSTDERR(this: SpecifyWorld, text: string): Promise<void> {
     await waitForOutput.call(this, IOStream.STDERR, new RegExp(escapeRegExp(text)));
 }
 
@@ -265,7 +297,7 @@ export async function waitForIncludingOutputOnSTDERR(text: string): Promise<void
  *
  * @param text - The literal string to wait for in the output
  */
-export async function waitForIncludingOutputOnSTDOUT(text: string): Promise<void> {
+export async function waitForIncludingOutputOnSTDOUT(this: SpecifyWorld, text: string): Promise<void> {
     await waitForOutput.call(this, IOStream.STDOUT, new RegExp(escapeRegExp(text)));
 }
 
@@ -276,7 +308,7 @@ export async function waitForIncludingOutputOnSTDOUT(text: string): Promise<void
  *
  * @param pattern - The pattern to match output against
  */
-export async function waitForMatchingOutput(pattern: RegExp): Promise<void> {
+export async function waitForMatchingOutput(this: SpecifyWorld, pattern: RegExp): Promise<void> {
     await waitForOutput.call(this, IOStream.ANY, pattern);
 }
 
@@ -287,7 +319,7 @@ export async function waitForMatchingOutput(pattern: RegExp): Promise<void> {
  *
  * @param pattern - The pattern to match output against
  */
-export async function waitForMatchingOutputOnSTDERR(pattern: RegExp): Promise<void> {
+export async function waitForMatchingOutputOnSTDERR(this: SpecifyWorld, pattern: RegExp): Promise<void> {
     await waitForOutput.call(this, IOStream.STDERR, pattern);
 }
 
@@ -298,7 +330,7 @@ export async function waitForMatchingOutputOnSTDERR(pattern: RegExp): Promise<vo
  *
  * @param pattern - The pattern to match output against
  */
-export async function waitForMatchingOutputOnSTDOUT(pattern: RegExp): Promise<void> {
+export async function waitForMatchingOutputOnSTDOUT(this: SpecifyWorld, pattern: RegExp): Promise<void> {
     await waitForOutput.call(this, IOStream.STDOUT, pattern);
 }
 
@@ -314,11 +346,16 @@ export async function waitForMatchingOutputOnSTDOUT(pattern: RegExp): Promise<vo
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export async function waitForOutput(stream?: IOStream, pattern?: RegExp): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
-    await this.cli.manager.waitForOutput({ pattern, stream });
+export async function waitForOutput(this: SpecifyWorld, stream?: IOStream, pattern?: RegExp): Promise<void> {
+    const cli = this.plugins.cli as CLIData;
 
-    this.fs.cwd = this.cli.manager.cwd;
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    await cli.manager.waitForOutput({ pattern, stream });
+
+    if (this.fs && cli.manager.cwd) {
+        this.fs.cwd = cli.manager.cwd;
+    }
 }
 
 /**
@@ -326,7 +363,7 @@ export async function waitForOutput(stream?: IOStream, pattern?: RegExp): Promis
  *
  * Waits until the active shell produces any output on STDERR.
  */
-export async function waitForOutputOnSTDERR(): Promise<void> {
+export async function waitForOutputOnSTDERR(this: SpecifyWorld): Promise<void> {
     await waitForOutput.call(this, IOStream.STDERR);
 }
 
@@ -335,7 +372,7 @@ export async function waitForOutputOnSTDERR(): Promise<void> {
  *
  * Waits until the active shell produces any output on STDOUT.
  */
-export async function waitForOutputOnSTDOUT(): Promise<void> {
+export async function waitForOutputOnSTDOUT(this: SpecifyWorld): Promise<void> {
     await waitForOutput.call(this, IOStream.STDOUT);
 }
 

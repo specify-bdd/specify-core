@@ -149,10 +149,7 @@ export class TestCommand extends Command {
             const cucumberEnv       = { "cwd": this.testExecutionContextPath, "debug": this.debug };
 
             if (this.debug) {
-                // without the ignore comment below, TS complains that testRes.debug might be undefined, even though it
-                // is definitely defined because we set it in the debug conditional above
-                // @ts-ignore
-                testRes.debug.cucumber = {
+                testRes.debug!.cucumber = {
                     "runConfiguration": cucumberRunConfig,
                     "runEnvironment":   cucumberEnv,
                 };
@@ -163,9 +160,7 @@ export class TestCommand extends Command {
             await RerunFile.makeAbsolute(this.#rerunFilePath, process.cwd());
 
             if (this.debug) {
-                // same issue here with testRes.debug maybe but definitely not being undefined
-                // @ts-ignore
-                testRes.debug.cucumber.runResult = cucumberRes;
+                testRes.debug!.cucumber!.runResult = cucumberRes;
             }
 
             testRes.ok = cucumberRes.success;

@@ -1,9 +1,10 @@
+import { World    } from "@cucumber/cucumber";
 import { QuickRef } from "@specify-bdd/quick-ref";
 
-import { World } from "@cucumber/cucumber";
-import waitFor   from "@/lib/waitFor";
+import waitFor from "@/lib/waitFor";
 
-import type { ITestCaseHookParameter, /**IWorld,**/ IWorldOptions } from "@cucumber/cucumber";
+import type { ITestCaseHookParameter, IWorldOptions } from "@cucumber/cucumber";
+import type { JsonObject } from "type-fest";
 
 import type { WaitForOptions } from "@/lib/waitFor";
 import type { CoreConfig     } from "@/types";
@@ -20,11 +21,12 @@ export interface TestCaseData {
 /**
  * Specify's custom Cucumber World class
  */
-export class SpecifyWorld extends World /**implements IWorld**/ {
+export class SpecifyWorld extends World {
     #quickRef: QuickRef;
 
     config?: CoreConfig;
     fs?: FSData;
+    plugins: Record<string, unknown>;
     testCase?: TestCaseData;
 
     /**
@@ -36,6 +38,7 @@ export class SpecifyWorld extends World /**implements IWorld**/ {
         super(opts);
 
         this.#quickRef = new QuickRef();
+        this.plugins   = {};
     }
 
     /**

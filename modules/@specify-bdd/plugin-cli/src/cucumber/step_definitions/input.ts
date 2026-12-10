@@ -10,6 +10,10 @@ import assert, { AssertionError } from "node:assert/strict";
 
 import { waitForIncludingOutput, waitForMatchingOutput } from "./output";
 
+import type { SpecifyWorld } from "@specify-bdd/specify";
+
+import type { CLIData } from "@/types/cli";
+
 export function register(): void {
     defineStep("When [I press/the user presses] the {string} key", sendKeyPressToCLI);
 
@@ -49,10 +53,13 @@ export function register(): void {
  * @param line   - The string to enter in response
  */
 export async function respondToIncludingPromptByEnteringLine(
+    this: SpecifyWorld,
     prompt: string,
     line: string,
 ): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     await waitForIncludingOutput.call(this, prompt);
 
@@ -69,10 +76,13 @@ export async function respondToIncludingPromptByEnteringLine(
  * @param line   - The line to enter in response to the prompt
  */
 export async function respondToMatchingPromptByEnteringLine(
+    this: SpecifyWorld,
     prompt: RegExp,
     line: string,
 ): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     await waitForMatchingOutput.call(this, prompt);
 
@@ -89,10 +99,13 @@ export async function respondToMatchingPromptByEnteringLine(
  * @param key    - The key to send in response to the prompt
  */
 export async function respondToMatchingPromptByPressingKey(
+    this: SpecifyWorld,
     prompt: RegExp,
     key: string,
 ): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     await waitForMatchingOutput.call(this, prompt);
 
@@ -109,10 +122,13 @@ export async function respondToMatchingPromptByPressingKey(
  * @param key    - The key to send in response to the prompt
  */
 export async function respondToIncludingPromptByPressingKey(
+    this: SpecifyWorld,
     prompt: string,
     key: string,
 ): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     await waitForIncludingOutput.call(this, prompt);
 
@@ -130,26 +146,28 @@ export async function respondToIncludingPromptByPressingKey(
  * @throws AssertionError
  * If the key is not a single character or a recognized special key name.
  */
-export function sendKeyPressToCLI(key: string): void {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export function sendKeyPressToCLI(this: SpecifyWorld, key: string): void {
+    const cli = this.plugins.cli as CLIData;
 
-    const specialKeyMap = {
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+
+    const specialKeys: Record<string, string> = {
         "enter": "\n",
-        "tab":   "\t",
+        "tab": "\t",
         "space": " ",
     };
 
-    let keyToSend: string;
+    let inputChar: string;
 
     if (key.length === 1) {
-        keyToSend = key;
-    } else if (key.toLowerCase() in specialKeyMap) {
-        keyToSend = specialKeyMap[key.toLowerCase()];
+        inputChar = key;
+    } else if (key.toLowerCase() in specialKeys) {
+        inputChar = specialKeys[key.toLowerCase()];
     } else {
         assert.fail(`Unrecognized key: ${key}`);
     }
 
-    this.cli.manager.sendInput(keyToSend);
+    cli.manager.sendInput(inputChar);
 }
 
 /**
@@ -160,8 +178,10 @@ export function sendKeyPressToCLI(key: string): void {
  *
  * @param line - The line of input to enter
  */
-export function sendLineToCLI(line: string): void {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export function sendLineToCLI(this: SpecifyWorld, line: string): void {
+    const cli = this.plugins.cli as CLIData;
+
+    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     line.split("").forEach((char) => sendKeyPressToCLI.call(this, char));
 
