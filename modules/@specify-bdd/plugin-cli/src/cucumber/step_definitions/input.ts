@@ -10,7 +10,7 @@ import assert, { AssertionError } from "node:assert/strict";
 
 import { waitForIncludingOutput, waitForMatchingOutput } from "./output";
 
-import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
 
 export function register(): void {
     defineStep("When [I press/the user presses] the {string} key", sendKeyPressToCLI);

@@ -9,7 +9,7 @@ import { defineStep } from "@specify-bdd/specify";
 
 import { WDIOBrowserSession } from "@/lib/WDIOBrowserSession";
 
-import type { SpecifyWorldWithBrowserPlugin } from "@/types/browser";
+import type { SpecifyWorldWithBrowserPlugin } from "@/interfaces/browser";
 
 export function register(): void {
     defineStep(

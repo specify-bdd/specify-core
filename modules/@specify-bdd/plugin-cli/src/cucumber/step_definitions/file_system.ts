@@ -10,7 +10,7 @@ import { mkdtemp, readFile, unlink, writeFile } from "node:fs/promises";
 import { tmpdir                               } from "node:os";
 import { join                                 } from "node:path";
 
-import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
 
 export function register(): void {
     defineStep("Given a new temp file path referenced as {string}", createTempFileRef);

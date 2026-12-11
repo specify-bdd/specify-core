@@ -12,7 +12,7 @@ import {
 
 import * as fs from "node:fs/promises";
 
-import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
 
 const cliFiles: string[] = [];
 

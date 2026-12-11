@@ -9,7 +9,7 @@
 import { defineStep,            } from "@specify-bdd/specify";
 import assert, { AssertionError } from "node:assert/strict";
 
-import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
 
 export function register(): void {
     defineStep(

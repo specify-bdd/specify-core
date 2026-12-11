@@ -14,7 +14,7 @@ import { ShellSession   } from "@/lib/ShellSession";
 
 import type { SpawnOptions } from "node:child_process";
 
-import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
 
 export function register(): void {
     defineStep("When [I kill/the user kills] CLI shell {int|intstr}", killCLIShellByIndex);

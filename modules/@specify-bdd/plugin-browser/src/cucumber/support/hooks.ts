@@ -8,7 +8,7 @@ import { addAfterScenarioHook, addBeforeScenarioHook } from "@specify-bdd/specif
 
 import { SessionManager } from "@/lib/SessionManager";
 
-import type { SpecifyWorldWithBrowserPlugin } from "@/types/browser";
+import type { SpecifyWorldWithBrowserPlugin } from "@/interfaces/browser";
 
 export function register(): void {
     addBeforeScenarioHook(

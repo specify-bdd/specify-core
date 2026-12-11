@@ -11,7 +11,7 @@ import assert, { AssertionError } from "node:assert/strict";
 
 import { IOStream } from "@/lib/SessionManager";
 
-import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
 
 export function register(): void {
     defineStep("When [I wait/the user waits] for terminal output", waitForAnyOutput, {

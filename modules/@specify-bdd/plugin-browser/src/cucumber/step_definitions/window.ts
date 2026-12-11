@@ -8,7 +8,7 @@ import assert             from "node:assert/strict";
 import { AssertionError } from "node:assert/strict";
 import { defineStep     } from "@specify-bdd/specify";
 
-import type { SpecifyWorldWithBrowserPlugin } from "@/types/browser";
+import type { SpecifyWorldWithBrowserPlugin } from "@/interfaces/browser";
 
 export function register(): void {
     defineStep(
