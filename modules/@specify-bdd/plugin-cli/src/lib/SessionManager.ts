@@ -21,8 +21,8 @@ export interface CommandMeta {
     hidden?: boolean;
     output: OutputMeta[];
     promise?: Promise<CommandMeta>;
-    reject?: ((err: Error) => void);
-    resolve?: ((cmdMeta: CommandMeta) => void);
+    reject?: (err: Error) => void;
+    resolve?: (cmdMeta: CommandMeta) => void;
     timeEnd?: number;
     timeStart?: number;
 }
@@ -129,7 +129,7 @@ export class SessionManager {
      * The elapsed time, in milliseconds, of the active session's last completed command.
      */
     get commandElapsedTime(): number | undefined {
-        if ((this.commandStartTime === undefined) || (this.commandEndTime === undefined)) {
+        if (this.commandStartTime === undefined || this.commandEndTime === undefined) {
             return undefined;
         }
 
@@ -237,7 +237,7 @@ export class SessionManager {
                 : this.#sessions[selector];
 
         if (!session) {
-            const selectorType = (typeof selector === "string") ? "name" : "index";
+            const selectorType = typeof selector === "string" ? "name" : "index";
 
             throw new Error(`No session found with ${selectorType}: ${selector}`);
         }

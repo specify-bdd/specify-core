@@ -13,5 +13,5 @@ export interface SpecifyWorldWithCLIPlugin extends SpecifyWorld {
     plugins: {
         cli: CLIPluginData;
         [index: number]: unknown;
-    }
+    };
 }

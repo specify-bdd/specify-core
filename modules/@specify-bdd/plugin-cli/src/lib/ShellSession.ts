@@ -38,8 +38,8 @@ export class ShellSession implements SystemIOSession {
      * @param signal - The system signal to pass to kill()
      */
     async killCommand(signal: string = "SIGTERM"): Promise<void> {
-        const processes      = await psList();
-        const subProcess     = processes.find((proc) => proc.ppid === this.#childProcess.pid);
+        const processes  = await psList();
+        const subProcess = processes.find((proc) => proc.ppid === this.#childProcess.pid);
 
         assert.ok(subProcess, `Session process PID ${this.#childProcess.pid} not found.`);
 

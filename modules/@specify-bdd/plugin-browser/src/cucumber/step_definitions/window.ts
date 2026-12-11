@@ -105,7 +105,7 @@ async function setWindowWidth(this: SpecifyWorldWithBrowserPlugin, width: number
  * @throws AssertionError If there is no active browser session.
  */
 async function setWindowDimensions(
-    this: SpecifyWorldWithBrowserPlugin, 
+    this: SpecifyWorldWithBrowserPlugin,
     width: number,
     height: number,
 ): Promise<void> {
@@ -124,7 +124,10 @@ async function setWindowDimensions(
  *
  * @throws AssertionError If there is no active browser session.
  */
-async function verifyWindowHeight(this: SpecifyWorldWithBrowserPlugin, expected: number): Promise<void> {
+async function verifyWindowHeight(
+    this: SpecifyWorldWithBrowserPlugin,
+    expected: number,
+): Promise<void> {
     assert.ok(
         this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
@@ -142,7 +145,10 @@ async function verifyWindowHeight(this: SpecifyWorldWithBrowserPlugin, expected:
  *
  * @throws AssertionError If there is no active browser session.
  */
-async function verifyWindowWidth(this: SpecifyWorldWithBrowserPlugin, expected: number): Promise<void> {
+async function verifyWindowWidth(
+    this: SpecifyWorldWithBrowserPlugin,
+    expected: number,
+): Promise<void> {
     assert.ok(
         this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),

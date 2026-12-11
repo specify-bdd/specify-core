@@ -55,7 +55,10 @@ export async function respondToIncludingPromptByEnteringLine(
     prompt: string,
     line: string,
 ): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await waitForIncludingOutput.call(this, prompt);
 
@@ -76,7 +79,10 @@ export async function respondToMatchingPromptByEnteringLine(
     prompt: RegExp,
     line: string,
 ): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await waitForMatchingOutput.call(this, prompt);
 
@@ -97,7 +103,10 @@ export async function respondToMatchingPromptByPressingKey(
     prompt: RegExp,
     key: string,
 ): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await waitForMatchingOutput.call(this, prompt);
 
@@ -118,7 +127,10 @@ export async function respondToIncludingPromptByPressingKey(
     prompt: string,
     key: string,
 ): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await waitForIncludingOutput.call(this, prompt);
 
@@ -137,11 +149,14 @@ export async function respondToIncludingPromptByPressingKey(
  * If the key is not a single character or a recognized special key name.
  */
 export function sendKeyPressToCLI(this: SpecifyWorldWithCLIPlugin, key: string): void {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     const specialKeys: Record<string, string> = {
         "enter": "\n",
-        "tab": "\t",
+        "tab":   "\t",
         "space": " ",
     };
 
@@ -167,7 +182,10 @@ export function sendKeyPressToCLI(this: SpecifyWorldWithCLIPlugin, key: string):
  * @param line - The line of input to enter
  */
 export function sendLineToCLI(this: SpecifyWorldWithCLIPlugin, line: string): void {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     line.split("").forEach((char) => sendKeyPressToCLI.call(this, char));
 

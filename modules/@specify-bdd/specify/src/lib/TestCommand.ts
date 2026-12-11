@@ -142,7 +142,6 @@ export class TestCommand extends Command {
             testRes.debug = { "args": userArgs };
         }
 
-
         try {
             const cucumberConfig    = await this.#buildCucumberConfig(userArgs);
             const cucumberRunConfig = await CucumberAPI.loadConfiguration(cucumberConfig);
@@ -168,7 +167,11 @@ export class TestCommand extends Command {
                 ? CommandResultStatus.success
                 : CommandResultStatus.failure;
         } catch (err) {
-            if (err instanceof Error && err.message === "No tests were executed." && this.#isRerunExecution) {
+            if (
+                err instanceof Error &&
+                err.message === "No tests were executed." &&
+                this.#isRerunExecution
+            ) {
                 err.message = "No failed tests to rerun.";
             }
 
@@ -191,7 +194,7 @@ export class TestCommand extends Command {
      */
     async #buildCucumberConfig(args: TestCommandArguments): Promise<Partial<IConfiguration>> {
         const config  = merge({}, this.cucumber) as Partial<IConfiguration>;
-        const optKeys = Object.keys(args) as Array<keyof TestCommandArguments>
+        const optKeys = Object.keys(args) as Array<keyof TestCommandArguments>;
 
         for (const optKey of optKeys) {
             let optVal = args[optKey];
@@ -208,7 +211,7 @@ export class TestCommand extends Command {
                     break;
                 case "rerunFile":
                     config.format ??= []; // config.format might not be initialized
-                    config.format.push("rerun:" + optVal as string);
+                    config.format.push(("rerun:" + optVal) as string);
                     this.#rerunFilePath = optVal as string;
                     break;
                 case "retry":
@@ -218,7 +221,7 @@ export class TestCommand extends Command {
                     config.retryTagFilter = optVal as string;
                     break;
                 case "tags":
-                    optVal = Array.isArray(optVal) ? optVal as string[] : [optVal as string];
+                    optVal = Array.isArray(optVal) ? (optVal as string[]) : [optVal as string];
                     optVal.push(...(config.tags ?? [])); // config.tags might not be initialized
                     config.tags = this.#parseTagArgs(optVal);
                     break;

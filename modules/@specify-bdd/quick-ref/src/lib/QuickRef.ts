@@ -5,9 +5,9 @@
  * values.
  */
 
-import merge from "deepmerge";
+import merge, { Options } from "deepmerge";
 
-import type { JsonObject, JsonValue } from "type-fest";
+import type { JsonArray, JsonifiableArray, Jsonify, JsonObject, JsonValue } from "type-fest";
 
 export const refNotation = /\$\{[\w.]+\}/;
 
@@ -50,8 +50,8 @@ export class QuickRef {
      */
     add(...refs: JsonObject[]): QuickRef {
         const opts = {
-            arrayMerge(targ: any, src: any) {
-                return src;
+            arrayMerge(targ: JsonifiableArray, src: JsonifiableArray): JsonArray {
+                return src as Jsonify<JsonArray>;
             },
             // arrayMerge(targ, src, opts) {
             //     const dest = [ ...targ ];
@@ -70,7 +70,7 @@ export class QuickRef {
             // }
         };
 
-        this.#all = merge.all([this.#all, ...refs], opts) as JsonObject;
+        this.#all = merge.all([this.#all, ...refs], opts as Options) as JsonObject;
 
         return this;
     }

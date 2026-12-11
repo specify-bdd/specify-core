@@ -10,5 +10,5 @@ export interface SpecifyWorldWithBrowserPlugin extends SpecifyWorld {
     plugins: {
         browser: BrowserPluginData;
         [index: number]: unknown;
-    }
+    };
 }

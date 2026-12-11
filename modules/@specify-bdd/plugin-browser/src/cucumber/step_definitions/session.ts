@@ -58,7 +58,10 @@ export function register(): void {
  *
  * @param browserName - The name of the browser to launch (e.g. `"chrome"`)
  */
-export async function startBrowserSession(this: SpecifyWorldWithBrowserPlugin, browserName: string): Promise<void> {
+export async function startBrowserSession(
+    this: SpecifyWorldWithBrowserPlugin,
+    browserName: string,
+): Promise<void> {
     const session = new WDIOBrowserSession();
 
     await session.start({ "browser": browserName });

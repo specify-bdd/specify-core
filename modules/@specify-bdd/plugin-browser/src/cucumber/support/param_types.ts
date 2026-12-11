@@ -6,7 +6,7 @@
  */
 
 import assert, { AssertionError } from "node:assert/strict";
-import { defineParamType } from "@specify-bdd/specify";
+import { defineParamType        } from "@specify-bdd/specify";
 
 import type { SpecifyWorldWithBrowserPlugin } from "@/interfaces/browser";
 

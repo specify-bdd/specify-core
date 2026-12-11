@@ -77,8 +77,14 @@ export function register(): void {
  * @throws AssertionError
  * If the `cd` command returns a non-zero exit code.
  */
-export async function changeDirectory(this: SpecifyWorldWithCLIPlugin, dirPath: string): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function changeDirectory(
+    this: SpecifyWorldWithCLIPlugin,
+    dirPath: string,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     this.plugins.cli.manager.run(`cd ${dirPath}`);
 
@@ -96,7 +102,7 @@ export async function changeDirectory(this: SpecifyWorldWithCLIPlugin, dirPath: 
  *
  * Kills the currently active shell session.
  */
-export async function killCLIShell(this: SpecifyWorldWithCLIPlugin,): Promise<void> {
+export async function killCLIShell(this: SpecifyWorldWithCLIPlugin): Promise<void> {
     await killCLIShellBySelector.call(this);
 }
 
@@ -107,7 +113,10 @@ export async function killCLIShell(this: SpecifyWorldWithCLIPlugin,): Promise<vo
  *
  * @param index - The index of the CLI shell to kill
  */
-export async function killCLIShellByIndex(this: SpecifyWorldWithCLIPlugin, index: number): Promise<void> {
+export async function killCLIShellByIndex(
+    this: SpecifyWorldWithCLIPlugin,
+    index: number,
+): Promise<void> {
     await killCLIShellBySelector.call(this, index);
 }
 
@@ -118,7 +127,10 @@ export async function killCLIShellByIndex(this: SpecifyWorldWithCLIPlugin, index
  *
  * @param name - The name of the CLI shell to kill
  */
-export async function killCLIShellByName(this: SpecifyWorldWithCLIPlugin, name: string): Promise<void> {
+export async function killCLIShellByName(
+    this: SpecifyWorldWithCLIPlugin,
+    name: string,
+): Promise<void> {
     await killCLIShellBySelector.call(this, name);
 }
 
@@ -134,7 +146,10 @@ export async function killCLIShellBySelector(
     this: SpecifyWorldWithCLIPlugin,
     selector?: number | string,
 ): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     if (selector === undefined) {
         await this.plugins.cli.manager.killSession();
@@ -152,7 +167,10 @@ export async function killCLIShellBySelector(
  *
  * @param shellType - The type of shell to spawn (`sh`, `bash`, etc.)
  */
-export async function startAltShell(this: SpecifyWorldWithCLIPlugin, shellType: string): Promise<void> {
+export async function startAltShell(
+    this: SpecifyWorldWithCLIPlugin,
+    shellType: string,
+): Promise<void> {
     return startShell.call(this, shellType);
 }
 
@@ -177,7 +195,7 @@ export async function startAltNamedShell(
  *
  * Starts a new unnamed shell using the default shell type (`sh`).
  */
-export async function startDefaultShell(this: SpecifyWorldWithCLIPlugin,): Promise<void> {
+export async function startDefaultShell(this: SpecifyWorldWithCLIPlugin): Promise<void> {
     return startShell.call(this);
 }
 
@@ -188,7 +206,10 @@ export async function startDefaultShell(this: SpecifyWorldWithCLIPlugin,): Promi
  *
  * @param name - The name of the shell
  */
-export async function startDefaultNamedShell(this: SpecifyWorldWithCLIPlugin, name: string): Promise<void> {
+export async function startDefaultNamedShell(
+    this: SpecifyWorldWithCLIPlugin,
+    name: string,
+): Promise<void> {
     return startShell.call(this, "sh", name);
 }
 
@@ -241,7 +262,7 @@ export async function startShell(
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export function switchToNextShell(this: SpecifyWorldWithCLIPlugin,): void {
+export function switchToNextShell(this: SpecifyWorldWithCLIPlugin): void {
     switchShell.call(this);
 }
 
@@ -285,7 +306,10 @@ export function switchShellByName(this: SpecifyWorldWithCLIPlugin, name: string)
  * If there is no SessionManager initialized.
  */
 export function switchShell(this: SpecifyWorldWithCLIPlugin, selector?: number | string): void {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     if (selector === undefined) {
         this.plugins.cli.manager.switchToNextSession();
@@ -314,6 +338,9 @@ export function switchShell(this: SpecifyWorldWithCLIPlugin, selector?: number |
  * If the actual number of shell sessions is not equal to the expected count
  */
 export function verifyShellCount(this: SpecifyWorldWithCLIPlugin, count: number): void {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
     assert.equal(this.plugins.cli.manager.sessions.length, count);
 }

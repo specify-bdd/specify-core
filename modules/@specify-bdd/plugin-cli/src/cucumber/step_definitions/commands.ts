@@ -6,7 +6,7 @@
  * return, and asserting on exit code or elapsed time.
  */
 
-import { defineStep,            } from "@specify-bdd/specify";
+import { defineStep             } from "@specify-bdd/specify";
 import assert, { AssertionError } from "node:assert/strict";
 
 import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
@@ -65,7 +65,10 @@ export function register(): void {
  * If there is no SessionManager initialized.
  */
 export function execCommand(this: SpecifyWorldWithCLIPlugin, command: string): void {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     this.plugins.cli.manager.run(command);
 }
@@ -78,8 +81,14 @@ export function execCommand(this: SpecifyWorldWithCLIPlugin, command: string): v
  *
  * @param command - The command to run
  */
-export async function execCommandSync(this: SpecifyWorldWithCLIPlugin, command: string): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function execCommandSync(
+    this: SpecifyWorldWithCLIPlugin,
+    command: string,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     execCommand.call(this, command);
     await waitForCommandReturn.call(this);
@@ -96,8 +105,14 @@ export async function execCommandSync(this: SpecifyWorldWithCLIPlugin, command: 
  *
  * @param signal - The system signal to pass to killCommand()
  */
-export async function sendKillSignal(this: SpecifyWorldWithCLIPlugin, signal: string): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function sendKillSignal(
+    this: SpecifyWorldWithCLIPlugin,
+    signal: string,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await this.plugins.cli.manager.killCommand({}, signal);
 }
@@ -112,8 +127,14 @@ export async function sendKillSignal(this: SpecifyWorldWithCLIPlugin, signal: st
  * @throws Error
  * If the actual exit code is different
  */
-export async function verifyExitCode(this: SpecifyWorldWithCLIPlugin, exitCode: number): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function verifyExitCode(
+    this: SpecifyWorldWithCLIPlugin,
+    exitCode: number,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await this.waitFor(() => exitCode === this.plugins.cli.manager?.exitCode, {
         "error": Error(
@@ -136,14 +157,20 @@ export async function verifyExitCode(this: SpecifyWorldWithCLIPlugin, exitCode: 
  * If the last command's execution time is more than the specified number of
  * seconds.
  */
-export async function verifyMaximumElapsedTime(this: SpecifyWorldWithCLIPlugin, maxTime: number): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function verifyMaximumElapsedTime(
+    this: SpecifyWorldWithCLIPlugin,
+    maxTime: number,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await this.plugins.cli.manager.waitForReturn();
 
     assert.ok(
         this.plugins.cli.manager.commandElapsedTime,
-        new AssertionError({ "message": "No elapsed time data available."}),
+        new AssertionError({ "message": "No elapsed time data available." }),
     );
 
     const elapsed = this.plugins.cli.manager.commandElapsedTime / 1000;
@@ -169,8 +196,14 @@ export async function verifyMaximumElapsedTime(this: SpecifyWorldWithCLIPlugin, 
  * If the last command's execution time is less than the specified number of
  * seconds.
  */
-export async function verifyMinimumElapsedTime(this: SpecifyWorldWithCLIPlugin, minTime: number): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function verifyMinimumElapsedTime(
+    this: SpecifyWorldWithCLIPlugin,
+    minTime: number,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await this.plugins.cli.manager.waitForReturn();
 
@@ -198,8 +231,11 @@ export async function verifyMinimumElapsedTime(this: SpecifyWorldWithCLIPlugin, 
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export async function waitForCommandReturn(this: SpecifyWorldWithCLIPlugin,): Promise<void> {
-    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function waitForCommandReturn(this: SpecifyWorldWithCLIPlugin): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
     await this.plugins.cli.manager.waitForReturn();
 

@@ -4,7 +4,6 @@ import { QuickRef } from "@specify-bdd/quick-ref";
 import waitFor from "@/lib/waitFor";
 
 import type { ITestCaseHookParameter, IWorldOptions } from "@cucumber/cucumber";
-import type { JsonObject } from "type-fest";
 
 import type { WaitForOptions } from "@/lib/waitFor";
 import type { CoreConfig     } from "@/types";
@@ -18,7 +17,7 @@ export interface PluginData {
 }
 
 export interface TestCaseData {
-    attempts: Record<string, ITestCaseHookParameter["result"] | {}>;
+    attempts: Record<string, ITestCaseHookParameter["result"] | object>;
     pickle: ITestCaseHookParameter["pickle"];
 }
 
@@ -42,7 +41,7 @@ export class SpecifyWorld extends World {
         super(opts);
 
         this.#quickRef = new QuickRef();
-        this.plugins   = {};
+        this.plugins = {};
     }
 
     /**
