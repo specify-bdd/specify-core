@@ -12,10 +12,9 @@ import assert, { AssertionError } from "node:assert/strict";
 import { SessionManager } from "@/lib/SessionManager";
 import { ShellSession   } from "@/lib/ShellSession";
 
-import type { SpecifyWorld } from "@specify-bdd/specify";
 import type { SpawnOptions } from "node:child_process";
 
-import type { CLIData } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
 
 export function register(): void {
     defineStep("When [I kill/the user kills] CLI shell {int|intstr}", killCLIShellByIndex);
@@ -78,19 +77,17 @@ export function register(): void {
  * @throws AssertionError
  * If the `cd` command returns a non-zero exit code.
  */
-export async function changeDirectory(this: SpecifyWorld, dirPath: string): Promise<void> {
-    const cli = this.plugins.cli as CLIData;
+export async function changeDirectory(this: SpecifyWorldWithCLIPlugin, dirPath: string): Promise<void> {
+    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
-    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    this.plugins.cli.manager.run(`cd ${dirPath}`);
 
-    cli.manager.run(`cd ${dirPath}`);
+    await this.plugins.cli.manager.waitForReturn();
 
-    await cli.manager.waitForReturn();
+    assert.equal(this.plugins.cli.manager.exitCode, 0, `Could not change directory to ${dirPath}.`);
 
-    assert.equal(cli.manager.exitCode, 0, `Could not change directory to ${dirPath}.`);
-
-    if (this.fs && cli.manager.cwd) {
-        this.fs.cwd = cli.manager.cwd;
+    if (this.fs && this.plugins.cli.manager.cwd) {
+        this.fs.cwd = this.plugins.cli.manager.cwd;
     }
 }
 
@@ -99,7 +96,7 @@ export async function changeDirectory(this: SpecifyWorld, dirPath: string): Prom
  *
  * Kills the currently active shell session.
  */
-export async function killCLIShell(this: SpecifyWorld,): Promise<void> {
+export async function killCLIShell(this: SpecifyWorldWithCLIPlugin,): Promise<void> {
     await killCLIShellBySelector.call(this);
 }
 
@@ -110,7 +107,7 @@ export async function killCLIShell(this: SpecifyWorld,): Promise<void> {
  *
  * @param index - The index of the CLI shell to kill
  */
-export async function killCLIShellByIndex(this: SpecifyWorld, index: number): Promise<void> {
+export async function killCLIShellByIndex(this: SpecifyWorldWithCLIPlugin, index: number): Promise<void> {
     await killCLIShellBySelector.call(this, index);
 }
 
@@ -121,7 +118,7 @@ export async function killCLIShellByIndex(this: SpecifyWorld, index: number): Pr
  *
  * @param name - The name of the CLI shell to kill
  */
-export async function killCLIShellByName(this: SpecifyWorld, name: string): Promise<void> {
+export async function killCLIShellByName(this: SpecifyWorldWithCLIPlugin, name: string): Promise<void> {
     await killCLIShellBySelector.call(this, name);
 }
 
@@ -133,16 +130,17 @@ export async function killCLIShellByName(this: SpecifyWorld, name: string): Prom
  *
  * @param selector - The selector of the CLI shell to kill
  */
-export async function killCLIShellBySelector(this: SpecifyWorld, selector?: number | string): Promise<void> {
-    const cli = this.plugins.cli as CLIData;
-
-    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export async function killCLIShellBySelector(
+    this: SpecifyWorldWithCLIPlugin,
+    selector?: number | string,
+): Promise<void> {
+    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     if (selector === undefined) {
-        await cli.manager.killSession();
+        await this.plugins.cli.manager.killSession();
     } else {
-        await cli.manager.killSession({
-            "sessionMeta": cli.manager.findSession(selector),
+        await this.plugins.cli.manager.killSession({
+            "sessionMeta": this.plugins.cli.manager.findSession(selector),
         });
     }
 }
@@ -154,7 +152,7 @@ export async function killCLIShellBySelector(this: SpecifyWorld, selector?: numb
  *
  * @param shellType - The type of shell to spawn (`sh`, `bash`, etc.)
  */
-export async function startAltShell(this: SpecifyWorld, shellType: string): Promise<void> {
+export async function startAltShell(this: SpecifyWorldWithCLIPlugin, shellType: string): Promise<void> {
     return startShell.call(this, shellType);
 }
 
@@ -166,7 +164,11 @@ export async function startAltShell(this: SpecifyWorld, shellType: string): Prom
  * @param shellType - The type of shell to spawn (`sh`, `bash`, etc.)
  * @param name      - The name of the shell
  */
-export async function startAltNamedShell(this: SpecifyWorld, shellType: string, name: string): Promise<void> {
+export async function startAltNamedShell(
+    this: SpecifyWorldWithCLIPlugin,
+    shellType: string,
+    name: string,
+): Promise<void> {
     return startShell.call(this, shellType, name);
 }
 
@@ -175,7 +177,7 @@ export async function startAltNamedShell(this: SpecifyWorld, shellType: string, 
  *
  * Starts a new unnamed shell using the default shell type (`sh`).
  */
-export async function startDefaultShell(this: SpecifyWorld,): Promise<void> {
+export async function startDefaultShell(this: SpecifyWorldWithCLIPlugin,): Promise<void> {
     return startShell.call(this);
 }
 
@@ -186,7 +188,7 @@ export async function startDefaultShell(this: SpecifyWorld,): Promise<void> {
  *
  * @param name - The name of the shell
  */
-export async function startDefaultNamedShell(this: SpecifyWorld, name: string): Promise<void> {
+export async function startDefaultNamedShell(this: SpecifyWorldWithCLIPlugin, name: string): Promise<void> {
     return startShell.call(this, "sh", name);
 }
 
@@ -200,7 +202,11 @@ export async function startDefaultNamedShell(this: SpecifyWorld, name: string): 
  * @param shellType - The type of shell to spawn (`sh`, `bash`, etc.)
  * @param name      - The name of the shell
  */
-export async function startShell(this: SpecifyWorld, shellType: string = "sh", name?: string): Promise<void> {
+export async function startShell(
+    this: SpecifyWorldWithCLIPlugin,
+    shellType: string = "sh",
+    name?: string,
+): Promise<void> {
     const options: SpawnOptions = { "cwd": this.fs?.cwd || ".", "env": { ...process.env } };
 
     // strip Cucumber env vars from the options object that will be passed to the child process
@@ -216,14 +222,13 @@ export async function startShell(this: SpecifyWorld, shellType: string = "sh", n
         options.env!.PATH = this.parameters.userPath;
     }
 
-    const cli   = this.plugins.cli as CLIData;
     const shell = new ShellSession(shellType, options);
 
-    cli.manager ??= new SessionManager();
-    cli.manager.addSession(shell, name, this.fs?.cwd || ".");
+    this.plugins.cli.manager ??= new SessionManager();
+    this.plugins.cli.manager.addSession(shell, name, this.fs?.cwd || ".");
 
     assert.ok(
-        await cli.manager.validateShell(shellType),
+        await this.plugins.cli.manager.validateShell(shellType),
         new AssertionError({ "message": `Failed to start ${shellType} CLI shell.` }),
     );
 }
@@ -236,7 +241,7 @@ export async function startShell(this: SpecifyWorld, shellType: string = "sh", n
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export function switchToNextShell(this: SpecifyWorld,): void {
+export function switchToNextShell(this: SpecifyWorldWithCLIPlugin,): void {
     switchShell.call(this);
 }
 
@@ -250,7 +255,7 @@ export function switchToNextShell(this: SpecifyWorld,): void {
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export function switchShellByIndex(this: SpecifyWorld, index: number): void {
+export function switchShellByIndex(this: SpecifyWorldWithCLIPlugin, index: number): void {
     switchShell.call(this, index);
 }
 
@@ -264,7 +269,7 @@ export function switchShellByIndex(this: SpecifyWorld, index: number): void {
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export function switchShellByName(this: SpecifyWorld, name: string): void {
+export function switchShellByName(this: SpecifyWorldWithCLIPlugin, name: string): void {
     switchShell.call(this, name);
 }
 
@@ -279,20 +284,18 @@ export function switchShellByName(this: SpecifyWorld, name: string): void {
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export function switchShell(this: SpecifyWorld, selector?: number | string): void {
-    const cli = this.plugins.cli as CLIData;
-
-    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+export function switchShell(this: SpecifyWorldWithCLIPlugin, selector?: number | string): void {
+    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
 
     if (selector === undefined) {
-        cli.manager.switchToNextSession();
+        this.plugins.cli.manager.switchToNextSession();
     } else {
-        const session = cli.manager.findSession(selector);
-        cli.manager.switchToSession({ "sessionMeta": session });
+        const session = this.plugins.cli.manager.findSession(selector);
+        this.plugins.cli.manager.switchToSession({ "sessionMeta": session });
     }
 
-    if (this.fs && cli.manager.cwd) {
-        this.fs.cwd = cli.manager.cwd;
+    if (this.fs && this.plugins.cli.manager.cwd) {
+        this.fs.cwd = this.plugins.cli.manager.cwd;
     }
 }
 
@@ -310,9 +313,7 @@ export function switchShell(this: SpecifyWorld, selector?: number | string): voi
  * @throws AssertionError
  * If the actual number of shell sessions is not equal to the expected count
  */
-export function verifyShellCount(this: SpecifyWorld, count: number): void {
-    const cli = this.plugins.cli as CLIData;
-
-    assert.ok(cli.manager, new AssertionError({ "message": "No shell session initialized." }));
-    assert.equal(cli.manager.sessions.length, count);
+export function verifyShellCount(this: SpecifyWorldWithCLIPlugin, count: number): void {
+    assert.ok(this.plugins.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
+    assert.equal(this.plugins.cli.manager.sessions.length, count);
 }

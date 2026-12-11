@@ -8,9 +8,9 @@ import { defineStep,                          } from "@specify-bdd/specify";
 import { existsSync                           } from "node:fs";
 import { mkdtemp, readFile, unlink, writeFile } from "node:fs/promises";
 import { tmpdir                               } from "node:os";
-import { join } from "node:path";
+import { join                                 } from "node:path";
 
-import type { SpecifyWorld } from "@specify-bdd/specify";
+import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
 
 export function register(): void {
     defineStep("Given a new temp file path referenced as {string}", createTempFileRef);
@@ -48,7 +48,7 @@ export function register(): void {
  *
  * @param address - The dot notation address at which to store the temp file path
  */
-export async function createTempFileRef(this: SpecifyWorld, address: string): Promise<void> {
+export async function createTempFileRef(this: SpecifyWorldWithCLIPlugin, address: string): Promise<void> {
     const dirPath  = await mkdtemp(join(tmpdir(), "specify", "test-"));
     const filePath = join(dirPath, "rerun.txt");
 
@@ -62,7 +62,7 @@ export async function createTempFileRef(this: SpecifyWorld, address: string): Pr
  *
  * @param filePath - The path to the file
  */
-export async function deleteFile(this: SpecifyWorld, filePath: string): Promise<void> {
+export async function deleteFile(this: SpecifyWorldWithCLIPlugin, filePath: string): Promise<void> {
     await verifyFilePathExists.call(this, filePath);
 
     await unlink(filePath);
@@ -83,7 +83,7 @@ export async function deleteFile(this: SpecifyWorld, filePath: string): Promise<
  * @throws Error
  * If the file content doesn't match the pattern.
  */
-export async function verifyFileContent(this: SpecifyWorld, filePath: string, pattern: string): Promise<void> {
+export async function verifyFileContent(this: SpecifyWorldWithCLIPlugin, filePath: string, pattern: string): Promise<void> {
     await verifyFilePathExists.call(this, filePath);
 
     await this.waitFor(async () => RegExp(pattern).test(await readFile(filePath, "utf8")), {
@@ -104,7 +104,7 @@ export async function verifyFileContent(this: SpecifyWorld, filePath: string, pa
  * @throws Error
  * If the file is not empty.
  */
-export async function verifyFileIsEmpty(this: SpecifyWorld, filePath: string): Promise<void> {
+export async function verifyFileIsEmpty(this: SpecifyWorldWithCLIPlugin, filePath: string): Promise<void> {
     await verifyFilePathExists.call(this, filePath);
 
     await this.waitFor(async () => !(await readFile(filePath, "utf8")), {
@@ -122,7 +122,7 @@ export async function verifyFileIsEmpty(this: SpecifyWorld, filePath: string): P
  * @throws Error
  * If the file does not exist.
  */
-export async function verifyFilePathExists(this: SpecifyWorld, filePath: string): Promise<void> {
+export async function verifyFilePathExists(this: SpecifyWorldWithCLIPlugin, filePath: string): Promise<void> {
     await this.waitFor(() => existsSync(filePath), {
         "error": Error(`The file path "${filePath}" does not exist`),
     });
@@ -136,7 +136,7 @@ export async function verifyFilePathExists(this: SpecifyWorld, filePath: string)
  *
  * @param filePath - The path to the file
  */
-export async function writeEmptyFileContent(this: SpecifyWorld, filePath: string): Promise<void> {
+export async function writeEmptyFileContent(this: SpecifyWorldWithCLIPlugin, filePath: string): Promise<void> {
     await writeFileContent.call(this, filePath, "");
 }
 
@@ -149,6 +149,6 @@ export async function writeEmptyFileContent(this: SpecifyWorld, filePath: string
  * @param filePath - The path to the file to set content for
  * @param content  - The content to write to the file
  */
-export async function writeFileContent(this: SpecifyWorld, filePath: string, content: string): Promise<void> {
+export async function writeFileContent(this: SpecifyWorldWithCLIPlugin, filePath: string, content: string): Promise<void> {
     await writeFile(filePath, content);
 }

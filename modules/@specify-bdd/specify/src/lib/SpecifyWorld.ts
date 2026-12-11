@@ -13,6 +13,10 @@ export interface FSData {
     cwd: string;
 }
 
+export interface PluginData {
+    [index: string]: unknown;
+}
+
 export interface TestCaseData {
     attempts: Record<string, ITestCaseHookParameter["result"] | {}>;
     pickle: ITestCaseHookParameter["pickle"];
@@ -26,7 +30,7 @@ export class SpecifyWorld extends World {
 
     config?: CoreConfig;
     fs?: FSData;
-    plugins: Record<string, unknown>;
+    plugins: PluginData;
     testCase?: TestCaseData;
 
     /**

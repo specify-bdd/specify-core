@@ -8,35 +8,31 @@ import {
     addAfterAllHook,
     addAfterScenarioHook,
     addBeforeScenarioHook,
-    SpecifyWorld,
 } from "@specify-bdd/specify";
 
 import * as fs from "node:fs/promises";
 
-import type { CLIData } from "@/types/cli";
+import type { SpecifyWorldWithCLIPlugin } from "@/types/cli";
 
 const cliFiles: string[] = [];
 
 export function register(): void {
     addBeforeScenarioHook(
-        async function (this: SpecifyWorld): Promise<void> {
+        async function (this: SpecifyWorldWithCLIPlugin): Promise<void> {
             // initialize the CLI namespace
-            this.plugins ??= {};
             this.plugins.cli = {
                 "files": {
                     "created": cliFiles,
                 },
-            } as CLIData;
+            };
         },
         { "name": "CLI plugin before scenario hook" },
     );
 
     addAfterScenarioHook(
-        async function (this: SpecifyWorld): Promise<void> {
-            const cli = this.plugins.cli as CLIData;
-
+        async function (this: SpecifyWorldWithCLIPlugin): Promise<void> {
             // terminate any remaining shell sessions
-            await cli.manager?.killAllSessions();
+            await this.plugins.cli.manager?.killAllSessions();
         },
         { "name": "CLI plugin after scenario hook" },
     );
