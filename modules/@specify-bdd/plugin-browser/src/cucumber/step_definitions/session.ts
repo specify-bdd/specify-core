@@ -4,11 +4,12 @@
  * Cucumber step definitions for managing browser sessions under test.
  */
 
-import assert from "node:assert/strict";
-
+import assert         from "node:assert/strict";
 import { defineStep } from "@specify-bdd/specify";
 
 import { WDIOBrowserSession } from "@/lib/WDIOBrowserSession";
+
+import type { SpecifyWorldWithBrowserPlugin } from "@/types/browser";
 
 export function register(): void {
     defineStep(
@@ -55,14 +56,14 @@ export function register(): void {
  * Creates a new `WDIOBrowserSession`, starts it with the given browser name,
  * and registers it with the session manager.
  *
- * @param browser - The name of the browser to launch (e.g. `"chrome"`)
+ * @param browserName - The name of the browser to launch (e.g. `"chrome"`)
  */
-export async function startBrowserSession(browser: string): Promise<void> {
+export async function startBrowserSession(this: SpecifyWorldWithBrowserPlugin, browserName: string): Promise<void> {
     const session = new WDIOBrowserSession();
 
-    await session.start({ browser });
+    await session.start({ "browser": browserName });
 
-    this.browser.manager.addSession(session);
+    this.plugins.browser.manager.addSession(session);
 }
 
 /**
@@ -76,10 +77,10 @@ export async function startBrowserSession(browser: string): Promise<void> {
  * @throws AssertionError
  * If there is no active browser session to end.
  */
-export async function endBrowserSession(): Promise<void> {
-    await this.browser.manager.activeSession?.end();
+export async function endBrowserSession(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
+    await this.plugins.browser.manager.activeSession?.end();
 
-    this.browser.manager.removeSession();
+    this.plugins.browser.manager.removeSession();
 }
 
 /**
@@ -87,8 +88,8 @@ export async function endBrowserSession(): Promise<void> {
  *
  * @param count - The expected number of open sessions
  */
-export function verifySessionCount(count: number): void {
-    assert.equal(this.browser.manager.sessions.length, count);
+export function verifySessionCount(this: SpecifyWorldWithBrowserPlugin, count: number): void {
+    assert.equal(this.plugins.browser.manager.sessions.length, count);
 }
 
 /**
@@ -97,27 +98,27 @@ export function verifySessionCount(count: number): void {
  *
  * @param index - The 1-based ordinal position of the expected active session
  */
-export function verifyActiveSession(index: number): void {
-    const session = this.browser.manager.sessions[index - 1];
+export function verifyActiveSession(this: SpecifyWorldWithBrowserPlugin, index: number): void {
+    const session = this.plugins.browser.manager.sessions[index - 1];
 
     assert.ok(session, `No browser session at position ${index}.`);
-    assert.equal(this.browser.manager.activeSession, session);
+    assert.equal(this.plugins.browser.manager.activeSession, session);
 }
 
 /**
  * Switch the active browser session to the next one, wrapping to the first
  * session when the current session is the last.
  */
-export function switchToNextSession(): void {
-    this.browser.manager.switchToNextSession();
+export function switchToNextSession(this: SpecifyWorldWithBrowserPlugin): void {
+    this.plugins.browser.manager.switchToNextSession();
 }
 
 /**
  * Switch the active browser session to the previous one, wrapping to the last
  * session when the current session is the first.
  */
-export function switchToPreviousSession(): void {
-    this.browser.manager.switchToPreviousSession();
+export function switchToPreviousSession(this: SpecifyWorldWithBrowserPlugin): void {
+    this.plugins.browser.manager.switchToPreviousSession();
 }
 
 /**
@@ -126,6 +127,6 @@ export function switchToPreviousSession(): void {
  *
  * @param index - The 1-based ordinal position of the target session
  */
-export function switchToSessionByIndex(index: number): void {
-    this.browser.manager.switchToSession(index - 1);
+export function switchToSessionByIndex(this: SpecifyWorldWithBrowserPlugin, index: number): void {
+    this.plugins.browser.manager.switchToSession(index - 1);
 }

@@ -5,8 +5,9 @@
  */
 
 import assert, { AssertionError } from "node:assert/strict";
+import { defineStep             } from "@specify-bdd/specify";
 
-import { defineStep } from "@specify-bdd/specify";
+import type { SpecifyWorldWithBrowserPlugin } from "@/types/browser";
 
 export function register(): void {
     defineStep(
@@ -52,13 +53,13 @@ export function register(): void {
  *
  * @throws AssertionError If there is no active browser session.
  */
-async function navigateToURL(url: URL): Promise<void> {
+async function navigateToURL(this: SpecifyWorldWithBrowserPlugin, url: URL): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.navigateTo(url);
+    await this.plugins.browser.manager.activeSession.navigateTo(url);
 }
 
 /**
@@ -69,13 +70,13 @@ async function navigateToURL(url: URL): Promise<void> {
  * @throws AssertionError If there is no active browser session.
  * @throws AssertionError If the current URL does not match the expected URL.
  */
-async function verifyURL(url: URL): Promise<void> {
+async function verifyURL(this: SpecifyWorldWithBrowserPlugin, url: URL): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    const actual = await this.browser.manager.activeSession.getURL();
+    const actual = await this.plugins.browser.manager.activeSession.getURL();
 
     assert.equal(actual, url.href);
 }
@@ -85,13 +86,13 @@ async function verifyURL(url: URL): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-async function refreshPage(): Promise<void> {
+async function refreshPage(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.refresh();
+    await this.plugins.browser.manager.activeSession.refresh();
 }
 
 /**
@@ -99,13 +100,13 @@ async function refreshPage(): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-async function navigateBack(): Promise<void> {
+async function navigateBack(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.back();
+    await this.plugins.browser.manager.activeSession.back();
 }
 
 /**
@@ -113,11 +114,11 @@ async function navigateBack(): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-async function navigateForward(): Promise<void> {
+async function navigateForward(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.forward();
+    await this.plugins.browser.manager.activeSession.forward();
 }

@@ -5,16 +5,9 @@
  */
 
 import assert, { AssertionError } from "node:assert/strict";
+import { defineStep             } from "@specify-bdd/specify";
 
-import { defineStep } from "@specify-bdd/specify";
-
-import type { SessionManager } from "@/lib/SessionManager";
-
-interface WorldWithBrowser {
-    browser: {
-        manager: SessionManager;
-    };
-}
+import type { SpecifyWorldWithBrowserPlugin } from "@/types/browser";
 
 export function register(): void {
     defineStep("When [I open/the user opens] a/another new browser tab", openUnnamedTab);
@@ -73,7 +66,7 @@ export function register(): void {
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function openUnnamedTab(this: WorldWithBrowser): Promise<void> {
+export async function openUnnamedTab(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     await openTab.call(this);
 }
 
@@ -84,7 +77,7 @@ export async function openUnnamedTab(this: WorldWithBrowser): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function openNamedTab(this: WorldWithBrowser, name: string): Promise<void> {
+export async function openNamedTab(this: SpecifyWorldWithBrowserPlugin, name: string): Promise<void> {
     await openTab.call(this, name);
 }
 
@@ -93,7 +86,7 @@ export async function openNamedTab(this: WorldWithBrowser, name: string): Promis
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function closeActiveTab(this: WorldWithBrowser): Promise<void> {
+export async function closeActiveTab(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     await closeTab.call(this);
 }
 
@@ -104,7 +97,7 @@ export async function closeActiveTab(this: WorldWithBrowser): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function closeTabByOrdinal(this: WorldWithBrowser, index: number): Promise<void> {
+export async function closeTabByOrdinal(this: SpecifyWorldWithBrowserPlugin, index: number): Promise<void> {
     await closeTab.call(this, index - 1);
 }
 
@@ -113,8 +106,8 @@ export async function closeTabByOrdinal(this: WorldWithBrowser, index: number): 
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function closeLastTab(this: WorldWithBrowser): Promise<void> {
-    const session = this.browser.manager.activeSession;
+export async function closeLastTab(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
+    const session = this.plugins.browser.manager.activeSession;
 
     await closeTab.call(this, session ? session.tabs.length - 1 : undefined);
 }
@@ -126,7 +119,7 @@ export async function closeLastTab(this: WorldWithBrowser): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function closeTabByName(this: WorldWithBrowser, name: string): Promise<void> {
+export async function closeTabByName(this: SpecifyWorldWithBrowserPlugin, name: string): Promise<void> {
     await closeTab.call(this, name);
 }
 
@@ -137,7 +130,7 @@ export async function closeTabByName(this: WorldWithBrowser, name: string): Prom
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function switchToTabByOrdinal(this: WorldWithBrowser, index: number): Promise<void> {
+export async function switchToTabByOrdinal(this: SpecifyWorldWithBrowserPlugin, index: number): Promise<void> {
     await switchToTab.call(this, index - 1);
 }
 
@@ -146,13 +139,13 @@ export async function switchToTabByOrdinal(this: WorldWithBrowser, index: number
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function switchToLastTab(this: WorldWithBrowser): Promise<void> {
+export async function switchToLastTab(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await switchToTab.call(this, this.browser.manager.activeSession.tabs.length - 1);
+    await switchToTab.call(this, this.plugins.browser.manager.activeSession.tabs.length - 1);
 }
 
 /**
@@ -162,7 +155,7 @@ export async function switchToLastTab(this: WorldWithBrowser): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function switchToTabByName(this: WorldWithBrowser, name: string): Promise<void> {
+export async function switchToTabByName(this: SpecifyWorldWithBrowserPlugin, name: string): Promise<void> {
     await switchToTab.call(this, name);
 }
 
@@ -174,7 +167,7 @@ export async function switchToTabByName(this: WorldWithBrowser, name: string): P
  * @throws AssertionError If there is no active browser session.
  * @throws AssertionError If the active tab does not match the expected position.
  */
-export function verifyActiveTabByOrdinal(this: WorldWithBrowser, index: number): void {
+export function verifyActiveTabByOrdinal(this: SpecifyWorldWithBrowserPlugin, index: number): void {
     verifyActiveTab.call(this, index - 1);
 }
 
@@ -186,7 +179,7 @@ export function verifyActiveTabByOrdinal(this: WorldWithBrowser, index: number):
  * @throws AssertionError If there is no active browser session.
  * @throws AssertionError If the active tab does not have the expected name.
  */
-export function verifyActiveTabByName(this: WorldWithBrowser, name: string): void {
+export function verifyActiveTabByName(this: SpecifyWorldWithBrowserPlugin, name: string): void {
     verifyActiveTab.call(this, name);
 }
 
@@ -197,13 +190,13 @@ export function verifyActiveTabByName(this: WorldWithBrowser, name: string): voi
  *
  * @throws AssertionError If there is no active browser session.
  */
-export function verifyTabCount(this: WorldWithBrowser, count: number): void {
+export function verifyTabCount(this: SpecifyWorldWithBrowserPlugin, count: number): void {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    assert.equal(this.browser.manager.activeSession.tabs.length, count);
+    assert.equal(this.plugins.browser.manager.activeSession.tabs.length, count);
 }
 
 /**
@@ -214,13 +207,13 @@ export function verifyTabCount(this: WorldWithBrowser, count: number): void {
  * @throws AssertionError If there is no active browser session.
  * @throws AssertionError If the active tab does not match the selector.
  */
-export function verifyActiveTab(this: WorldWithBrowser, selector: number | string): void {
+export function verifyActiveTab(this: SpecifyWorldWithBrowserPlugin, selector: number | string): void {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    const { activeTab, tabs } = this.browser.manager.activeSession;
+    const { activeTab, tabs } = this.plugins.browser.manager.activeSession;
 
     assert.ok(activeTab, new AssertionError({ "message": "No active tab." }));
 
@@ -244,16 +237,16 @@ export function verifyActiveTab(this: WorldWithBrowser, selector: number | strin
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function closeTab(this: WorldWithBrowser, selector?: number | string): Promise<void> {
+export async function closeTab(this: SpecifyWorldWithBrowserPlugin, selector?: number | string): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    const session = this.browser.manager.activeSession;
+    const session = this.plugins.browser.manager.activeSession;
 
     await session.closeTab(selector);
-    this.browser.manager.removeSessionIfEmpty(session);
+    this.plugins.browser.manager.removeSessionIfEmpty(session);
 }
 
 /**
@@ -263,13 +256,13 @@ export async function closeTab(this: WorldWithBrowser, selector?: number | strin
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function openTab(this: WorldWithBrowser, name?: string): Promise<void> {
+export async function openTab(this: SpecifyWorldWithBrowserPlugin, name?: string): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.openTab(name);
+    await this.plugins.browser.manager.activeSession.openTab(name);
 }
 
 /**
@@ -277,13 +270,13 @@ export async function openTab(this: WorldWithBrowser, name?: string): Promise<vo
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function switchToNextTab(this: WorldWithBrowser): Promise<void> {
+export async function switchToNextTab(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.switchToNextTab();
+    await this.plugins.browser.manager.activeSession.switchToNextTab();
 }
 
 /**
@@ -291,13 +284,13 @@ export async function switchToNextTab(this: WorldWithBrowser): Promise<void> {
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function switchToPreviousTab(this: WorldWithBrowser): Promise<void> {
+export async function switchToPreviousTab(this: SpecifyWorldWithBrowserPlugin): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.switchToPreviousTab();
+    await this.plugins.browser.manager.activeSession.switchToPreviousTab();
 }
 
 /**
@@ -307,14 +300,11 @@ export async function switchToPreviousTab(this: WorldWithBrowser): Promise<void>
  *
  * @throws AssertionError If there is no active browser session.
  */
-export async function switchToTab(
-    this: WorldWithBrowser,
-    selector: number | string,
-): Promise<void> {
+export async function switchToTab(this: SpecifyWorldWithBrowserPlugin, selector: number | string): Promise<void> {
     assert.ok(
-        this.browser.manager.activeSession,
+        this.plugins.browser.manager.activeSession,
         new AssertionError({ "message": "No active browser session." }),
     );
 
-    await this.browser.manager.activeSession.switchToTab(selector);
+    await this.plugins.browser.manager.activeSession.switchToTab(selector);
 }
