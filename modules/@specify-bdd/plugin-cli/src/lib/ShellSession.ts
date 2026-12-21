@@ -5,6 +5,7 @@
  * Handles communication with the system via the child process' main IO methods.
  */
 
+import assert    from "node:assert/strict";
 import { spawn } from "node:child_process";
 import psList    from "ps-list";
 import kill      from "tree-kill";

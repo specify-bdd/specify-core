@@ -49,8 +49,8 @@ describe("CucumberAPI", () => {
 
             await CucumberAPI.loadConfiguration(config);
 
-            expect(config.format[0][0]).toBe("json");
-            expect(config.format[0][1]).toBe(fakeTmpLogPath);
+            expect(config.format?.[0][0]).toBe("json");
+            expect(config.format?.[0][1]).toBe(fakeTmpLogPath);
         });
 
         it("returns the processed config", async () => {

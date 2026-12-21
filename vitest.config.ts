@@ -6,7 +6,7 @@ export default defineConfig({
     "resolve": {
         "tsconfigPaths": true,
     },
-    "test":    {
+    "test": {
         "environment": "node",
         "globals":     true,
     },

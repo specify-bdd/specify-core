@@ -487,13 +487,11 @@ export class SessionManager {
     ): void {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
 
-        assert.ok(sessionMeta, "Can't match output without an active shell session.");
+        // this can be invoked by trailing output after the session has been removed, so a missing session or command
+        // is simply "no match"; throwing here would raise an uncaught exception in the stream's event handler
+        const cmdMeta = sessionMeta && this.#getLastCommand({ sessionMeta });
 
-        const cmdMeta = this.#getLastCommand({ sessionMeta });
-
-        assert.ok(cmdMeta, "Can't run commands without an active shell session.");
-
-        if (this.#hasMatchingOutput(cmdMeta, opts)) {
+        if (cmdMeta && this.#hasMatchingOutput(cmdMeta, opts)) {
             cb(cmdMeta.output.at(-1) as OutputMeta);
         }
     }

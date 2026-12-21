@@ -304,17 +304,17 @@ describe("SessionManager", () => {
             });
 
             it("activates new managed sessions by default", () => {
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
             });
 
             it("switches the active session when adding more than one", () => {
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
 
                 const altSession = new ShellSession() as unknown as MockShellSession;
 
                 sessionManager.addSession(altSession);
 
-                expect(sessionManager.activeSession.session).toBe(altSession);
+                expect(sessionManager.activeSession?.session).toBe(altSession);
             });
 
             it("doesn't activate new managed sessions if instructed not to", () => {
@@ -322,7 +322,7 @@ describe("SessionManager", () => {
 
                 sessionManager.addSession(altSession, "whatever", "/foo", false);
 
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
             });
         });
 
@@ -483,12 +483,12 @@ describe("SessionManager", () => {
                 );
 
                 expect(sessionManager.sessions.length).toBe(2);
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
 
                 sessionManager.removeSession({ "sessionMeta": altSessionMeta });
 
                 expect(sessionManager.sessions.length).toBe(1);
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
             });
 
             it("removes the active session among several", () => {
@@ -497,12 +497,12 @@ describe("SessionManager", () => {
                 sessionManager.addSession(altSession);
 
                 expect(sessionManager.sessions.length).toBe(2);
-                expect(sessionManager.activeSession.session).toBe(altSession);
+                expect(sessionManager.activeSession?.session).toBe(altSession);
 
                 sessionManager.removeSession();
 
                 expect(sessionManager.sessions.length).toBe(1);
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
             });
         });
 
@@ -624,23 +624,23 @@ describe("SessionManager", () => {
             });
 
             it("switches to the next managed session", () => {
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
 
                 sessionManager.switchToNextSession();
 
-                expect(sessionManager.activeSession.session).toBe(altSession);
+                expect(sessionManager.activeSession?.session).toBe(altSession);
             });
 
             it("switches to the first managed session if already at the last one", () => {
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
 
                 sessionManager.switchToNextSession();
 
-                expect(sessionManager.activeSession.session).toBe(altSession);
+                expect(sessionManager.activeSession?.session).toBe(altSession);
 
                 sessionManager.switchToNextSession();
 
-                expect(sessionManager.activeSession.session).toBe(session);
+                expect(sessionManager.activeSession?.session).toBe(session);
             });
         });
 
@@ -660,29 +660,29 @@ describe("SessionManager", () => {
             });
 
             it("switches to the given session", () => {
-                expect(sessionManager.activeSession.session).toBe(altSession2);
+                expect(sessionManager.activeSession?.session).toBe(altSession2);
 
                 let nextSession = sessionManager.findSession("test-session-1");
 
                 sessionManager.switchToSession({ "sessionMeta": nextSession });
 
-                expect(sessionManager.activeSession.session).toBe(altSession1);
+                expect(sessionManager.activeSession?.session).toBe(altSession1);
 
                 nextSession = sessionManager.findSession("test-session-3");
 
                 sessionManager.switchToSession({ "sessionMeta": nextSession });
 
-                expect(sessionManager.activeSession.session).toBe(altSession3);
+                expect(sessionManager.activeSession?.session).toBe(altSession3);
             });
 
-            it("throws if the given session is not a SessionMeta", () => {
+            it("throws if no SessionMeta is given", () => {
                 expect(() => sessionManager.switchToSession({ "sessionMeta": undefined })).toThrow(
-                    "Invalid SessionMeta provided",
+                    "No SessionMeta provided",
                 );
             });
 
             it("throws if the given session is not managed", () => {
-                const sessionMeta = sessionManager.activeSession;
+                const sessionMeta = sessionManager.findSession("test-session-2");
 
                 sessionManager.removeSession({ "sessionMeta": sessionMeta });
 
@@ -882,6 +882,13 @@ describe("SessionManager", () => {
 
                 expect(sessionManager.output).toBe("foo\nbar\nbaz");
                 expect(resolved).toBe(true);
+            });
+
+            it("ignores output which arrives after the session has been removed", () => {
+                void sessionManager.waitForOutput({ "pattern": "never" });
+                sessionManager.removeSession();
+
+                expect(() => session.emitOutput("late")).not.toThrow();
             });
         });
     });

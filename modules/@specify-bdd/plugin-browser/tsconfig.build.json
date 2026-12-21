@@ -1,5 +1,9 @@
 {
     "extends": "./tsconfig.json",
+    "compilerOptions": {
+        // omit vitest/globals so that shipped code can't compile against globals which only exist in tests
+        "types": [ "node" ]
+    },
     "exclude": [
         "**/*.test.ts", "**/__mocks__"
     ]

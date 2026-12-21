@@ -222,7 +222,7 @@ export class TestCommand extends Command {
                     break;
                 case "tags":
                     optVal = Array.isArray(optVal) ? (optVal as string[]) : [optVal as string];
-                    optVal.push(...(config.tags ?? [])); // config.tags might not be initialized
+                    optVal.push(config.tags ?? ""); // config.tags might not be initialized
                     config.tags = this.#parseTagArgs(optVal);
                     break;
                 case "watch":

@@ -5,6 +5,7 @@
  */
 
 import { globby        } from "globby";
+import path              from "node:path";
 import { pathToFileURL } from "node:url";
 import { error         } from "node:console";
 
@@ -23,7 +24,8 @@ import type { CoreConfig                 } from "@/types";
 import type { TestCaseDataLike           } from "@/lib/CucumberManager";
 import type { SpecifyWorld, TestCaseData } from "@/lib/SpecifyWorld";
 
-const cwd = process.cwd(),
+// Cucumber's parallel workers are threads which share the main process' cwd, so process.cwd() can't be relied upon here
+const cwd = path.resolve(config.paths.testExecutionContext),
     pickleJar: Record<string, TestCaseData> = {}; // keep a store of pickles in the module scope so we can track test case attempts
 
 let refsModules: JsonObject[] = [];
