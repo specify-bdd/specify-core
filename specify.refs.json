@@ -12,7 +12,7 @@
         }
     },
     "terminalOutput": {
-        "failingTestResult": "\\(\\d+ failed.*\\n.*\\(\\d+ failed",
+        "failingTestResult": "scenarios? \\(\\d+ failed\\)\\n.*steps? \\(.*\\d+ failed",
         "invalidOptionMessage": "error: unknown option",
         "invalidParallelError": "<number_of_workers> must be a positive integer.",
         "invalidRetryError": "<number_of_retries> must be a non-negative integer.",
