@@ -85,10 +85,13 @@ export class WDIOBrowserSession implements BrowserSession {
             this.#driver,
             new AssertionError({ "message": "No webdriver session available." }),
         );
-        await this.#driver.newWindow("about:blank", { "type": "tab" });
-
-        const handle       = await this.#driver.getWindowHandle();
+        const opened       = await this.#driver.newWindow("about:blank", { "type": "tab" });
+        const handle       = "contextId" in opened ? opened.contextId : opened.handle;
         const tab: TabMeta = name ? { name, handle } : { handle };
+
+        // newWindow() only switches to the new tab in WebDriver Classic sessions;
+        // in BiDi sessions, the driver would otherwise stay on the previous tab
+        await this.#driver.switchToWindow(handle);
 
         this.#tabs.push(tab);
         this.#activeTab = tab;
