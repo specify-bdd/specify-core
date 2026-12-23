@@ -8,10 +8,13 @@ import { addAfterScenarioHook, addBeforeScenarioHook } from "@specify-bdd/specif
 
 import { SessionManager } from "@/lib/SessionManager";
 
+import type { SpecifyWorldWithBrowserPlugin } from "@/interfaces/browser";
+
 export function register(): void {
     addBeforeScenarioHook(
-        async function (): Promise<void> {
-            this.browser = {
+        async function (this: SpecifyWorldWithBrowserPlugin): Promise<void> {
+            // initialize the Browser namespace
+            this.plugins.browser = {
                 "manager": new SessionManager(),
             };
         },
@@ -19,8 +22,8 @@ export function register(): void {
     );
 
     addAfterScenarioHook(
-        async function (): Promise<void> {
-            await this.browser.manager.killAllSessions();
+        async function (this: SpecifyWorldWithBrowserPlugin): Promise<void> {
+            await this.plugins.browser.manager?.killAllSessions();
         },
         { "name": "Browser plugin after scenario hook" },
     );

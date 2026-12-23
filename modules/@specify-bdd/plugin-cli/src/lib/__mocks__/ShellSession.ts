@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import util   from "node:util";
 
 export class ShellSession {
-    #curCommand: string;
+    #curCommand: string = "";
     #closeCallbacks: (() => void)[] = [];
     #errorCallbacks: ((data: string) => void)[] = [];
     #outputCallbacks: ((data: string) => void)[] = [];
@@ -36,8 +36,8 @@ export class ShellSession {
         this.#outputCallbacks.forEach((cb) => cb(output + "\n"));
     });
 
-    killCommand = vi.fn();
-    killSession = vi.fn();
+    killCommand = vi.fn<(signal?: string) => void>();
+    killSession = vi.fn<(signal?: string) => void>();
 
     onClose = vi.fn((callback: () => void) => this.#closeCallbacks.push(callback));
 

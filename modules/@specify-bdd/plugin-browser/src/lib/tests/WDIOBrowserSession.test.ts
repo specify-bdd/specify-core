@@ -335,9 +335,7 @@ describe("WDIOBrowserSession", () => {
             const { remote } = await import("webdriverio");
 
             vi.mocked(remote).mockResolvedValue(mockDriver as never);
-            mockDriver.getWindowHandle
-                .mockResolvedValueOnce("handle-0")
-                .mockResolvedValueOnce("handle-1");
+            mockDriver.newWindow.mockResolvedValue({ "contextId": "handle-1" });
 
             session = new WDIOBrowserSession();
             await session.start({ "browser": "chrome" });
@@ -353,6 +351,21 @@ describe("WDIOBrowserSession", () => {
             await session.openTab();
 
             expect(session.activeTab?.handle).toBe("handle-1");
+        });
+
+        it("switches the driver to the new tab", async () => {
+            await session.openTab();
+
+            expect(mockDriver.switchToWindow).toHaveBeenCalledWith("handle-1");
+        });
+
+        it("supports the handle returned by WebDriver Classic sessions", async () => {
+            mockDriver.newWindow.mockResolvedValue({ "handle": "classic-1", "type": "tab" });
+
+            await session.openTab();
+
+            expect(session.activeTab?.handle).toBe("classic-1");
+            expect(mockDriver.switchToWindow).toHaveBeenCalledWith("classic-1");
         });
 
         it("stores the name when one is provided", async () => {
@@ -374,8 +387,8 @@ describe("WDIOBrowserSession", () => {
 
         vi.mocked(remote).mockResolvedValue(mockDriver as never);
 
-        for (let i = 0; i < n; i++) {
-            mockDriver.getWindowHandle.mockResolvedValueOnce(`handle-${i}`);
+        for (let i = 1; i < n; i++) {
+            mockDriver.newWindow.mockResolvedValueOnce({ "contextId": `handle-${i}` });
         }
 
         const session = new WDIOBrowserSession();
@@ -455,10 +468,9 @@ describe("WDIOBrowserSession", () => {
             const { remote } = await import("webdriverio");
 
             vi.mocked(remote).mockResolvedValue(mockDriver as never);
-            mockDriver.getWindowHandle
-                .mockResolvedValueOnce("handle-0")
-                .mockResolvedValueOnce("handle-1") // named-tab
-                .mockResolvedValueOnce("handle-2"); // becomes active after openTab
+            mockDriver.newWindow
+                .mockResolvedValueOnce({ "contextId": "handle-1" }) // named-tab
+                .mockResolvedValueOnce({ "contextId": "handle-2" }); // becomes active after openTab
 
             const session = new WDIOBrowserSession();
 
@@ -562,10 +574,9 @@ describe("WDIOBrowserSession", () => {
             const { remote } = await import("webdriverio");
 
             vi.mocked(remote).mockResolvedValue(mockDriver as never);
-            mockDriver.getWindowHandle
-                .mockResolvedValueOnce("handle-0")
-                .mockResolvedValueOnce("handle-1")
-                .mockResolvedValueOnce("handle-2");
+            mockDriver.newWindow
+                .mockResolvedValueOnce({ "contextId": "handle-1" })
+                .mockResolvedValueOnce({ "contextId": "handle-2" });
 
             const session = new WDIOBrowserSession();
 
@@ -609,7 +620,7 @@ describe("WDIOBrowserSession", () => {
         });
 
         it("throws when width is zero", async () => {
-            const session = new WDIOBrowserSession();
+            const session = await startSession();
 
             await expect(session.setWindowSize(0, 720)).rejects.toThrow(
                 "Width must be a positive number.",
@@ -617,7 +628,7 @@ describe("WDIOBrowserSession", () => {
         });
 
         it("throws when width is negative", async () => {
-            const session = new WDIOBrowserSession();
+            const session = await startSession();
 
             await expect(session.setWindowSize(-1, 720)).rejects.toThrow(
                 "Width must be a positive number.",
@@ -625,7 +636,7 @@ describe("WDIOBrowserSession", () => {
         });
 
         it("throws when height is zero", async () => {
-            const session = new WDIOBrowserSession();
+            const session = await startSession();
 
             await expect(session.setWindowSize(1280, 0)).rejects.toThrow(
                 "Height must be a positive number.",
@@ -633,7 +644,7 @@ describe("WDIOBrowserSession", () => {
         });
 
         it("throws when height is negative", async () => {
-            const session = new WDIOBrowserSession();
+            const session = await startSession();
 
             await expect(session.setWindowSize(1280, -1)).rejects.toThrow(
                 "Height must be a positive number.",

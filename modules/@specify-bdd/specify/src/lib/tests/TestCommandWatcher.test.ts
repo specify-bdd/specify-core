@@ -7,14 +7,17 @@ import { TestCommandWatcher                } from "../TestCommandWatcher";
 
 // mock TestCommand class completely
 vi.mock("../TestCommand", () => ({
-    "TestCommand": vi.fn().mockImplementation(() => ({
-        "execute": vi.fn().mockImplementation(
-            async () =>
-                new Promise((resolve) => {
-                    setTimeout(() => resolve({ "ok": true, "status": 0 }), 100);
-                }),
-        ),
-    })),
+    // must be a regular function; Vitest can't construct mocks implemented with arrow functions
+    "TestCommand": vi.fn(function () {
+        return {
+            "execute": vi.fn().mockImplementation(
+                async () =>
+                    new Promise((resolve) => {
+                        setTimeout(() => resolve({ "ok": true, "status": 0 }), 100);
+                    }),
+            ),
+        };
+    }),
 }));
 
 // test constants
@@ -86,7 +89,7 @@ describe("TestCommandWatcher", () => {
     // helper functions for tests
     const getFileChangeHandler = () => {
         const calls   = mockWatcherInstance.on.mock.calls;
-        const allCall = calls.find((call: [string, unknown]) => call[0] === "all");
+        const allCall = calls.find((call) => call[0] === "all");
         return allCall?.[1] as (event: string, filePath: string) => Promise<void>;
     };
 

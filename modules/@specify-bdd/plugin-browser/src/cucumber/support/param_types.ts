@@ -6,18 +6,19 @@
  */
 
 import assert, { AssertionError } from "node:assert/strict";
+import { defineParamType        } from "@specify-bdd/specify";
 
-import { defineParamType } from "@specify-bdd/specify";
+import type { SpecifyWorldWithBrowserPlugin } from "@/interfaces/browser";
 
 export function register(): void {
     defineParamType({
         "name":   "browserName",
         "regexp": /\w+/,
-        transformer(input: string): string {
+        transformer(this: SpecifyWorldWithBrowserPlugin, input: string): string {
             const browserName = input.toLowerCase();
 
             assert.ok(
-                this.config.browsers.includes(browserName),
+                this.config?.browsers.includes(browserName),
                 new AssertionError({ "message": `Unrecognized browser name: "${input}".` }),
             );
 

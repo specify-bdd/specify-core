@@ -1,5 +1,7 @@
 import { QuickRef } from "../QuickRef";
 
+import type { JsonObject } from "type-fest";
+
 describe("QuickRef", () => {
     describe("constructor", () => {
         describe("initializes refs from...", () => {
@@ -11,15 +13,15 @@ describe("QuickRef", () => {
             });
 
             it("multiple, non-overlapping reference object params", () => {
-                const inputs   = [{ "a": 1 }, { "b": 2 }];
-                const quickRef = new QuickRef(...inputs);
+                const inputs: JsonObject[] = [{ "a": 1 }, { "b": 2 }];
+                const quickRef             = new QuickRef(...inputs);
 
                 expect(quickRef.all).toEqual({ "a": 1, "b": 2 });
             });
 
             it("multiple, overlapping reference object params", () => {
-                const inputs   = [{ "a": { "b": 1 } }, { "a": { "c": 2 } }];
-                const quickRef = new QuickRef(...inputs);
+                const inputs: JsonObject[] = [{ "a": { "b": 1 } }, { "a": { "c": 2 } }];
+                const quickRef             = new QuickRef(...inputs);
 
                 expect(quickRef.all).toEqual({ "a": { "b": 1, "c": 2 } });
             });
@@ -168,7 +170,7 @@ describe("QuickRef", () => {
             quickRef.setRefByAddress("bar.baz", ["test2"]);
 
             expect(quickRef.all.foo).toBe("test1");
-            expect(quickRef.all.bar.baz).toEqual(["test2"]);
+            expect(quickRef.all.bar).toEqual({ "baz": ["test2"] });
         });
 
         it("can overwrite values", () => {
@@ -178,7 +180,7 @@ describe("QuickRef", () => {
             quickRef.setRefByAddress("bar.baz", ["new2"]);
 
             expect(quickRef.all.foo).toBe("new1");
-            expect(quickRef.all.bar.baz).toEqual(["new2"]);
+            expect(quickRef.all.bar).toEqual({ "baz": ["new2"] });
         });
 
         it("creates only missing segments for partially existing address", () => {
@@ -186,8 +188,7 @@ describe("QuickRef", () => {
 
             quickRef.setRefByAddress("foo.bar.baz", "test2");
 
-            expect(quickRef.all.foo.test).toBe("test1");
-            expect(quickRef.all.foo.bar.baz).toBe("test2");
+            expect(quickRef.all.foo).toEqual({ "test": "test1", "bar": { "baz": "test2" } });
         });
     });
 });

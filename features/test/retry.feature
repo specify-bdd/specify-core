@@ -33,34 +33,33 @@ Feature: Retry Flaky Tests
         Scenario: A test with the retry tag makes two attempts
             When the user runs the command "npx specify test ./gherkin/retry/attempt3.feature"
             Then the last command's exit code should be a ${ref.exitCode.failure}
-            And the last command's terminal output should match "(attempt 2)"
+            And the last command's terminal output should match "after 2 attempts"
 
     Rule: Tests with no retry tag fail after first attempt
 
         Scenario: A test with no retry tag makes just one attempt even if given 1 retry
             When the user runs the command "npx specify test --retry 1 ./gherkin/binary/failing.feature"
             Then the last command's exit code should be a ${ref.exitCode.failure}
-            And the last command's terminal output should not match "retried"
+            And the last command's terminal output should not match "after \d+ attempts"
 
     Rule: Tests with retry tag fail only after retries
 
         Scenario: A test with the retry tag makes two attempts if given 1 retry
             When the user runs the command "npx specify test --retry 1 ./gherkin/retry/attempt3.feature"
             Then the last command's exit code should be a ${ref.exitCode.failure}
-            And the last command's terminal output should match "(attempt 1, retried)"
-            And the last command's terminal output should match "(attempt 2)"
+            And the last command's terminal output should match "after 2 attempts"
 
     Rule: Retry tag can be overridden
 
         Scenario: A test with the standard retry tag won't retry if the tag has been overridden
             When the user runs the command "npx specify test --retry 1 --retry-tag '@custom-retry' ./gherkin/retry/attempt2.feature"
             Then the last command's exit code should be a ${ref.exitCode.failure}
-            And the last command's terminal output should not match "retried"
+            And the last command's terminal output should not match "after \d+ attempts"
 
         Scenario: A test with a custom retry tag will retry if the tag has been overridden
             When the user runs the command "npx specify test --retry 1 --retry-tag '@custom-retry' ./gherkin/retry/custom.feature"
             Then the last command's exit code should be a ${ref.exitCode.success}
-            And the last command's terminal output should match "(attempt 1, retried)"
+            And the last command's terminal output should match "1 scenario \(1 passed\)"
 
     Rule: Retry option only accepts a single integer argument
 

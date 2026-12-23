@@ -18,14 +18,15 @@ function fakeDefineStep(
     handler: () => any,
 ) {}
 
-function fakeHandler(param) {}
+function fakeHandler(param: unknown) {}
 
 function fakeHook(options: HookOptions, handler: () => any) {}
 
 function fakeSetWorld(world: WorldLike) {}
 /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 
-const cucumber: CucumberLike = {
+// a partial stand-in for the Cucumber module, containing only what CucumberManager uses
+const cucumber = {
     "After":               fakeHook,
     "AfterAll":            fakeHook,
     "AfterStep":           fakeHook,
@@ -37,7 +38,7 @@ const cucumber: CucumberLike = {
     "setWorldConstructor": fakeSetWorld,
     "Then":                fakeDefineStep,
     "When":                fakeDefineStep,
-};
+} as unknown as CucumberLike;
 
 const cmOpts = {
     "subjects": ["I", "the user"],
@@ -58,7 +59,7 @@ describe("CucumberManager", () => {
         describe("hooks", () => {
             const opts = { "name": "foo" };
 
-            let cm;
+            let cm: CucumberManager;
 
             beforeEach(() => {
                 cm = new CucumberManager(cucumber, cmOpts);
@@ -127,7 +128,7 @@ describe("CucumberManager", () => {
         });
 
         describe("defineParamType()", () => {
-            let cm;
+            let cm: CucumberManager;
 
             beforeEach(() => {
                 cm = new CucumberManager(cucumber, cmOpts);
@@ -136,7 +137,7 @@ describe("CucumberManager", () => {
             });
 
             it("passes param options on to Cucumber's defineParameterType method", () => {
-                const opts: ParamTypeOptions = { "name": "foo" };
+                const opts: ParamTypeOptions = { "name": "foo", "regexp": /foo/ };
 
                 cm.defineParamType(opts);
 
@@ -146,7 +147,7 @@ describe("CucumberManager", () => {
         });
 
         describe("defineStep()", () => {
-            let cm;
+            let cm: CucumberManager;
 
             beforeEach(() => {
                 cm = new CucumberManager(cucumber, cmOpts);
@@ -580,7 +581,7 @@ describe("CucumberManager", () => {
         });
 
         describe("setWorld()", () => {
-            let cm;
+            let cm: CucumberManager;
 
             beforeEach(() => {
                 cm = new CucumberManager(cucumber, cmOpts);
@@ -602,13 +603,13 @@ describe("CucumberManager", () => {
     describe("static methods", () => {
         describe("getInstance()", () => {
             it("returns a CucumberManager instance", () => {
-                const cm = CucumberManager.getInstance();
+                const cm = CucumberManager.getInstance(cucumber);
 
                 expect(cm).toBeInstanceOf(CucumberManager);
             });
 
             it("returns the same singleton when called more than once", () => {
-                const cm1 = CucumberManager.getInstance();
+                const cm1 = CucumberManager.getInstance(cucumber);
                 const cm2 = CucumberManager.getInstance();
 
                 expect(cm2).toBe(cm1);

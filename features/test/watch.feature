@@ -28,7 +28,7 @@ Feature: Watch Mode
         Scenario: Watch mode with retry option
             When the user starts the async command "npx specify test --watch --retry 2 ./gherkin/retry/attempt3.feature"
             And waits for terminal output matching "Watching for changes"
-            Then the last command's terminal output should match "(attempt 2)"
+            Then the last command's terminal output should match "1 scenario \(1 passed\)"
 
         Scenario: Watch mode with parallel execution
             When the user starts the async command "npx specify test --watch --parallel 2 ./gherkin/parallel/workers2.feature"

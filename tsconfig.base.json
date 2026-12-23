@@ -1,7 +1,6 @@
 {
     "compilerOptions": {
         "allowJs": true,
-        "baseUrl": ".",
         "esModuleInterop": true,
         "isolatedModules": true,
         "module": "Preserve",
@@ -12,6 +11,9 @@
         },
         "resolveJsonModule": true,
         "target": "es2024",
-        "types": [ "vitest/globals" ]
+        "types": [
+            "node",
+            "vitest/globals"
+        ]
     }
 }

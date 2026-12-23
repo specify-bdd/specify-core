@@ -5,6 +5,7 @@
  */
 
 import { globby        } from "globby";
+import path              from "node:path";
 import { pathToFileURL } from "node:url";
 import { error         } from "node:console";
 
@@ -17,16 +18,21 @@ import {
 import { config          } from "@/config/all";
 import { CucumberManager } from "@/lib/CucumberManager";
 
-import type { JsonObject } from "type-fest";
+import type { Jsonify, JsonObject } from "type-fest";
 
-const cwd = process.cwd(),
-    pickleJar = {}; // keep a store of pickles in the module scope so we can track test case attempts
+import type { CoreConfig                 } from "@/types";
+import type { TestCaseDataLike           } from "@/lib/CucumberManager";
+import type { SpecifyWorld, TestCaseData } from "@/lib/SpecifyWorld";
 
-let refsModules = [];
+// Cucumber's parallel workers are threads which share the main process' cwd, so process.cwd() can't be relied upon here
+const cwd = path.resolve(config.paths.testExecutionContext),
+    pickleJar: Record<string, TestCaseData> = {}; // keep a store of pickles in the module scope so we can track test case attempts
+
+let refsModules: JsonObject[] = [];
 
 export function register(): void {
     addBeforeAllHook(
-        async function () {
+        async function (this: SpecifyWorld) {
             const modulePaths = await globby(this.parameters.refsPath, {
                 "absolute":  true,
                 "onlyFiles": true,
@@ -54,19 +60,19 @@ export function register(): void {
     );
 
     addBeforeScenarioHook(
-        async function (data) {
+        async function (this: SpecifyWorld, data: TestCaseDataLike) {
             this.config = config;
-            this.quickRef.add(...refsModules, { config });
+            this.quickRef.add(...refsModules, { "config": config as Jsonify<CoreConfig> });
 
             // attaching this pickle (test case) to the scenario World allows us to reference its data later
             // we'll use the existing pickle data if it exists in the store, but if not, we'll initialize a new entry
-            this.pickle = pickleJar[data.pickle.id] ?? { ...data.pickle, "attempts": {} };
+            this.testCase = pickleJar[data.pickle.id] ?? { "attempts": {}, "pickle": data.pickle };
 
             // add the pickle to the store, if necessary
-            pickleJar[this.pickle.id] ??= this.pickle;
+            pickleJar[this.testCase.pickle.id] ??= this.testCase;
 
             // initialize an empty attempt object with a unique ID
-            this.pickle.attempts[data.testCaseStartedId] = {};
+            this.testCase.attempts[data.testCaseStartedId] = {};
 
             // initialize the file system namespace
             this.fs = { cwd };
@@ -75,9 +81,11 @@ export function register(): void {
     );
 
     addAfterScenarioHook(
-        async function (data) {
+        async function (this: SpecifyWorld, data: TestCaseDataLike) {
             // update the attempt data with results
-            this.pickle.attempts[data.testCaseStartedId] = data.result;
+            if (this.testCase) {
+                this.testCase.attempts[data.testCaseStartedId] = data.result;
+            }
         },
         { "name": "Core after scenario hook" },
     );

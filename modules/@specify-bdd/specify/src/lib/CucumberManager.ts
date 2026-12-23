@@ -50,7 +50,9 @@ export type CucumberLike = typeof Cucumber;
 
 export type StepDefPattern = RegExp | string;
 
-export type WorldLike = typeof Cucumber.World;
+export type TestCaseDataLike = Cucumber.ITestCaseHookParameter;
+
+export type WorldLike = Cucumber.IWorld;
 
 let instance: CucumberManager;
 
@@ -213,8 +215,9 @@ export class CucumberManager {
                 const pat = variant.pattern;
 
                 // initialize (if necessary) then increment the counter for each variant pattern
-                this.patterns[pat] ??= 0;
-                this.patterns[pat]++;
+                // use of .toString() ensures that RegExp patterns can be used as object property names
+                this.patterns[pat.toString()] ??= 0;
+                this.patterns[pat.toString()]++;
 
                 switch (key) {
                     case "Given":
@@ -242,7 +245,7 @@ export class CucumberManager {
      *
      * @returns This Cucumber manager
      */
-    setWorld(world: WorldLike): CucumberManager {
+    setWorld(world: Partial<WorldLike>): CucumberManager {
         this.cucumber.setWorldConstructor(world);
 
         return this;
@@ -415,7 +418,7 @@ export class CucumberManager {
      * @returns The CucumberManager instance
      */
     static getInstance(cucumber?: CucumberLike, options?: ManagerOptions): CucumberManager {
-        if (!instance) {
+        if (!instance && cucumber) {
             instance = new CucumberManager(cucumber, options);
         }
 

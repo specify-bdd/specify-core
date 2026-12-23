@@ -56,8 +56,10 @@ export abstract class Command {
     constructor(userOpts: CommandOptions) {
         const mergedOpts = merge.all([{}, COMMAND_DEFAULT_OPTS, userOpts]) as CommandOptions;
 
-        this.debug = mergedOpts.debug;
-        this.logPath = mergedOpts.logPath;
+        // the following values are type-coerced because TS doesn't understand the merge operation above, which sets
+        // defaults to guarantee these properties are not undefined.
+        this.debug = mergedOpts.debug as boolean;
+        this.logPath = mergedOpts.logPath as string;
     }
 
     /**
@@ -68,8 +70,8 @@ export abstract class Command {
      *
      * @returns The Command result
      */
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    async execute(userArgs): Promise<CommandResult> {
+
+    async execute(userArgs: JsonObject): Promise<CommandResult> {
         const res: CommandResult = {
             "ok":     false,
             "status": CommandResultStatus.error,

@@ -57,7 +57,7 @@ describe("entrypoint module (integration)", () => {
     describe("exports", () => {
         describe("addAfterAllHook()", () => {
             it("registers a hook script with Cucumber", () => {
-                addAfterAllHook(() => true, {});
+                addAfterAllHook(vi.fn(), {});
 
                 expect(mockAfterAll).toHaveBeenCalled();
             });
@@ -65,7 +65,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("addAfterScenarioHook()", () => {
             it("registers a hook script with Cucumber", () => {
-                addAfterScenarioHook(() => true, {});
+                addAfterScenarioHook(vi.fn(), {});
 
                 expect(mockAfter).toHaveBeenCalled();
             });
@@ -73,7 +73,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("addAfterStepHook()", () => {
             it("registers a hook script with Cucumber", () => {
-                addAfterStepHook(() => true, {});
+                addAfterStepHook(vi.fn(), {});
 
                 expect(mockAfterStep).toHaveBeenCalled();
             });
@@ -81,7 +81,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("addBeforeAllHook()", () => {
             it("registers a hook script with Cucumber", () => {
-                addBeforeAllHook(() => true, {});
+                addBeforeAllHook(vi.fn(), {});
 
                 expect(mockBeforeAll).toHaveBeenCalled();
             });
@@ -89,7 +89,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("addBeforeScenarioHook()", () => {
             it("registers a hook script with Cucumber", () => {
-                addBeforeScenarioHook(() => true, {});
+                addBeforeScenarioHook(vi.fn(), {});
 
                 expect(mockBefore).toHaveBeenCalled();
             });
@@ -97,7 +97,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("addBeforeStepHook()", () => {
             it("registers a hook script with Cucumber", () => {
-                addBeforeStepHook(() => true, {});
+                addBeforeStepHook(vi.fn(), {});
 
                 expect(mockBeforeStep).toHaveBeenCalled();
             });
@@ -105,7 +105,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("defineParamType()", () => {
             it("registers a param type definition with Cucumber", () => {
-                defineParamType({});
+                defineParamType({ "name": "foo", "regexp": /foo/ });
 
                 expect(mockDefineParameterType).toHaveBeenCalled();
             });
@@ -113,7 +113,7 @@ describe("entrypoint module (integration)", () => {
 
         describe("defineStep()", () => {
             it("registers a step definition with Cucumber", () => {
-                defineStep("Given a step definition", () => true);
+                defineStep("Given a step definition", vi.fn());
 
                 expect(mockGiven).toHaveBeenCalled();
             });
