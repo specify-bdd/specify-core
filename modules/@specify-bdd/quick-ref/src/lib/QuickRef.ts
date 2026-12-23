@@ -5,8 +5,9 @@
  * values.
  */
 
-import merge, { Options } from "deepmerge";
+import merge from "deepmerge";
 
+import type { Options                                                     } from "deepmerge";
 import type { JsonArray, JsonifiableArray, Jsonify, JsonObject, JsonValue } from "type-fest";
 
 export const refNotation = /\$\{[\w.]+\}/;

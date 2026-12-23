@@ -65,7 +65,7 @@ export function register(): void {
             this.quickRef.add(...refsModules, { "config": config as Jsonify<CoreConfig> });
 
             // attaching this pickle (test case) to the scenario World allows us to reference its data later
-            // we'll use the existing pickle data if it exists in the store, but if not, we'll initialize a new
+            // we'll use the existing pickle data if it exists in the store, but if not, we'll initialize a new entry
             this.testCase = pickleJar[data.pickle.id] ?? { "attempts": {}, "pickle": data.pickle };
 
             // add the pickle to the store, if necessary
