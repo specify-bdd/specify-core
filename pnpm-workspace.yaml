@@ -5,18 +5,26 @@ allowBuilds:
   esbuild: true
   geckodriver: true
   pnpm: true
-overrides:
-  '@vitest/mocker@>=2.1.0-beta.7 <4.1.12': ^4.1.12
-  ajv@>=7.0.0-alpha.0 <8.18.0: ^8.18.0
-  basic-ftp@<=6.2.3: ^6.2.4
-  css-what@<8.1.0: ^8.1.0
-  deepmerge-ts@<8.0.0: ^8.0.0
-  glob@>=13.0.5 <=14.0.5: ^14.0.6
-  glob@>=9.0.0 <13.0.7: ^13.0.7
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
-  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
-  parse5@>=7.0.0 <8.1.1: ^8.1.1
-  semver@>=7.0.0 <7.8.6: ^7.8.6
-  shell-quote@<=1.8.4: ^1.9.0
-  tinypool@<2.1.2: ^2.1.2
-  vitest@>=2.1.0 <4.1.11: ^4.1.11
+# The following audit alerts have been reviewed and acknowledged by the Specify team.
+# As of last review, they cannot be addressed without replaing a Specify dependency.
+# Date of last review: 2026-12-29
+auditConfig:
+  ignoreGhsas:
+    # css-what <8.1.0 (webdriverio > cheerio)
+    - GHSA-4x64-245j-54h4
+    - GHSA-2xp8-p559-r942
+    - GHSA-9j36-46c5-8qff
+    # domutils <4.1.0 (webdriverio > cheerio); do NOT override this one, as cheerio crashes with domutils 4
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-qx47-vpjg-465w
+    - GHSA-f3vc-4w2g-4762
+    - GHSA-5pwf-qwq7-cwxj
+    - GHSA-pvqx-4ghw-x6gp
+    - GHSA-67qx-9g9r-35qr
+    # minimatch <11.0.8 (webdriverio > archiver > readdir-glob)
+    - GHSA-g3hv-75wg-m249
+    - GHSA-c859-jr93-m5j4
+    # parse5 <8.1.1 (webdriverio > cheerio)
+    - GHSA-wp8c-jm64-5g84
+    # semver <7.8.6 (@cucumber/cucumber)
+    - GHSA-rfgr-cjwv-66j6
