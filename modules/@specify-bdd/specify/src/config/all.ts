@@ -28,13 +28,13 @@ export const entries = await Promise.all(
         const module = await import(pathToFileURL(modulePath).href);
         const keys   = Object.keys(module);
 
-        if (keys.length > 1) {
+        if (keys.length < 1 || keys.length > 1) {
             throw new Error(
-                `Config modules should only have 1 export, but ${modulePath} has ${keys.length}.`,
+                `Config modules should have 1 export, but ${modulePath} has ${keys.length}.`,
             );
         }
 
-        const key = keys.shift();
+        const key = keys.shift() as string; // can't be undefined because keys must have one element
 
         return [key, module[key]];
     }),

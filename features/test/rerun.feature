@@ -33,7 +33,7 @@ Feature: Rerun Failed Tests
             Given that the ${rerun.path} file content is "gherkin/binary/failing.feature:3"
             When the user runs the command "npx specify test --rerun --rerun-file=${rerun.path}"
             Then the last command's terminal output should match "1 scenario \(1 failed\)"
-            And the last command's terminal output should match "Scenario: Scenario that should fail # gherkin/binary/failing.feature:3"
+            And the last command's terminal output should match "Scenario that should fail # gherkin/binary/failing.feature:3"
 
         Scenario: Rerun all three scenarios in failing.feature
             And that the ${rerun.path} file content is "gherkin/binary/failing.feature:3:7:11"

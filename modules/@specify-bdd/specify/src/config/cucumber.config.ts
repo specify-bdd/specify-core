@@ -13,6 +13,6 @@ export const cucumber: CucumberConfig = {
         "refsPath": path.resolve("./*.refs.json"),
         // similar value as to what you'd see if you ran $PATH in your terminal,
         // but there is also some node-specific path info added to it.
-        "userPath": process.env.PATH,
+        "userPath": process.env.PATH || "",
     },
 };

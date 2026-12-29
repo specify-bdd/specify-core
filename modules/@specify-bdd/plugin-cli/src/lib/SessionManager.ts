@@ -21,8 +21,8 @@ export interface CommandMeta {
     hidden?: boolean;
     output: OutputMeta[];
     promise?: Promise<CommandMeta>;
-    reject?: ((err: Error) => void) | null;
-    resolve?: ((cmdMeta: CommandMeta) => void) | null;
+    reject?: (err: Error) => void;
+    resolve?: (cmdMeta: CommandMeta) => void;
     timeEnd?: number;
     timeStart?: number;
 }
@@ -121,42 +121,46 @@ export class SessionManager {
     /**
      * The managed session which is currently active
      */
-    get activeSession(): SessionMeta {
+    get activeSession(): SessionMeta | null {
         return this.#activeSession;
     }
 
     /**
      * The elapsed time, in milliseconds, of the active session's last completed command.
      */
-    get commandElapsedTime(): number {
+    get commandElapsedTime(): number | undefined {
+        if (this.commandStartTime === undefined || this.commandEndTime === undefined) {
+            return undefined;
+        }
+
         return this.commandEndTime - this.commandStartTime;
     }
 
     /**
      * The end time of the active session's last completed command.
      */
-    get commandEndTime(): number {
-        return this.#getLastCommand().timeEnd;
+    get commandEndTime(): number | undefined {
+        return this.#getLastCommand()?.timeEnd;
     }
 
     /**
      * The start time of the active session's last completed command.
      */
-    get commandStartTime(): number {
-        return this.#getLastCommand().timeStart;
+    get commandStartTime(): number | undefined {
+        return this.#getLastCommand()?.timeStart;
     }
 
     /**
      * The current working directory of the active session.
      */
-    get cwd(): string {
+    get cwd(): string | undefined {
         return this.#activeSession?.cwd;
     }
 
     /**
      * The numeric exit code of the active session's last completed command.
      */
-    get exitCode(): number {
+    get exitCode(): number | undefined {
         return this.#getLastCommand()?.exitCode;
     }
 
@@ -164,7 +168,7 @@ export class SessionManager {
      * The output from the active session's last executed command. Whitespace is
      * trimmed from both ends.
      */
-    get output(): string {
+    get output(): string | undefined {
         const cmd = this.#getLastCommand();
 
         if (!cmd) {
@@ -249,7 +253,7 @@ export class SessionManager {
     async killCommand(opts: SessionManagerOptions = {}, signal: string = "SIGTERM"): Promise<void> {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
 
-        await sessionMeta.session.killCommand(signal);
+        await sessionMeta?.session.killCommand(signal);
     }
 
     /**
@@ -260,6 +264,8 @@ export class SessionManager {
      */
     async killSession(opts: SessionManagerOptions = {}, signal: string = "SIGTERM"): Promise<void> {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
+
+        assert.ok(sessionMeta, "No shell session to kill.");
 
         return new Promise((resolve) => {
             this.removeSession({ sessionMeta });
@@ -290,6 +296,8 @@ export class SessionManager {
      */
     removeSession(opts: SessionManagerOptions = {}): void {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
+
+        assert.ok(sessionMeta, "No shell session to remove.");
 
         const index = this.#sessions.indexOf(sessionMeta);
 
@@ -323,6 +331,9 @@ export class SessionManager {
      */
     run(command: string, opts: CommandOptions = {}): CommandMeta {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
+
+        assert.ok(sessionMeta, "Can't run commands without an active shell session.");
+
         const lastCmdMeta = this.#getLastCommand({ sessionMeta, "hidden": true });
 
         if (lastCmdMeta) {
@@ -343,7 +354,7 @@ export class SessionManager {
         newCmdMeta.promise = new Promise((resolve, reject) => {
             newCmdMeta.resolve = resolve;
             newCmdMeta.reject = reject;
-            sessionMeta.session.write(`${command}${newCmdMeta.delimiter.command}`);
+            sessionMeta.session.write(`${command}${newCmdMeta.delimiter!.command}`);
         });
 
         sessionMeta.commands.push(newCmdMeta);
@@ -361,6 +372,8 @@ export class SessionManager {
     sendInput(input: string, opts: SessionManagerOptions = {}): void {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
 
+        assert.ok(sessionMeta, "Can't send input without an active shell session.");
+
         sessionMeta.session.write(input, false);
     }
 
@@ -371,6 +384,8 @@ export class SessionManager {
      * If there is no next session, the first session in the list is activated.
      */
     switchToNextSession(): void {
+        assert.ok(this.#activeSession, "No shell sessions to switch between.");
+
         const currentIndex = this.#sessions.indexOf(this.#activeSession);
         const nextIndex    = (currentIndex + 1) % this.#sessions.length;
 
@@ -386,6 +401,8 @@ export class SessionManager {
      * If the given session is invalid
      */
     switchToSession(opts: SessionManagerOptions): void {
+        assert.ok(opts.sessionMeta, "No SessionMeta provided.");
+
         if (!this.#sessions.includes(opts.sessionMeta)) {
             throw new Error("Invalid SessionMeta provided.");
         }
@@ -423,6 +440,8 @@ export class SessionManager {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
         const stream      = opts.stream ?? IOStream.ANY;
 
+        assert.ok(sessionMeta, "Can't wait for output without an active shell session.");
+
         return new Promise((resolve) => {
             this.#callbackOnlyIfOutputMatches(resolve, opts);
 
@@ -446,7 +465,13 @@ export class SessionManager {
     async waitForReturn(opts: SessionManagerOptions = {}): Promise<CommandMeta> {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
 
-        return this.#getLastCommand({ sessionMeta, "hidden": true }).promise;
+        assert.ok(sessionMeta, "Can't wait for return without an active shell session.");
+
+        const cmdMeta = this.#getLastCommand({ sessionMeta, "hidden": true });
+
+        assert.ok(cmdMeta?.promise, "Can't wait for return without an active command.");
+
+        return cmdMeta.promise;
     }
 
     /**
@@ -461,10 +486,13 @@ export class SessionManager {
         opts: WaitForOutputOptions = {},
     ): void {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
-        const lastCmdMeta = this.#getLastCommand({ sessionMeta });
 
-        if (lastCmdMeta && this.#hasMatchingOutput(lastCmdMeta, opts)) {
-            cb(lastCmdMeta.output.at(-1));
+        // this can be invoked by trailing output after the session has been removed, so a missing session or command
+        // is simply "no match"; throwing here would raise an uncaught exception in the stream's event handler
+        const cmdMeta = sessionMeta && this.#getLastCommand({ sessionMeta });
+
+        if (cmdMeta && this.#hasMatchingOutput(cmdMeta, opts)) {
+            cb(cmdMeta.output.at(-1) as OutputMeta);
         }
     }
 
@@ -563,24 +591,30 @@ export class SessionManager {
      */
     #processOutput(output: string, stream: IOStream, opts: SessionManagerOptions = {}): void {
         const sessionMeta = opts.sessionMeta ?? this.#activeSession;
-        const lastCmdMeta = this.#getLastCommand({ sessionMeta, "hidden": true });
-        const cleanOutput = output.replace(lastCmdMeta.delimiter.regexp, "");
+
+        assert.ok(sessionMeta, "Can't process output without an active shell session.");
+
+        const cmdMeta = this.#getLastCommand({ sessionMeta, "hidden": true });
+
+        assert.ok(cmdMeta, "Can't process output without any command history.");
+
+        const cleanOutput = output.replace(cmdMeta.delimiter!.regexp, "");
         const timestamp   = Date.now();
 
-        lastCmdMeta.output.push({ "output": cleanOutput, stream, timestamp } as OutputMeta);
+        cmdMeta.output.push({ "output": cleanOutput, stream, timestamp } as OutputMeta);
 
-        if (output.includes(lastCmdMeta.delimiter.uuid)) {
-            lastCmdMeta.timeEnd = timestamp;
+        if (output.includes(cmdMeta.delimiter!.uuid)) {
+            cmdMeta.timeEnd = timestamp;
 
             try {
-                const payload = this.#extractDelimiterPayload(output, lastCmdMeta.delimiter);
+                const payload = this.#extractDelimiterPayload(output, cmdMeta.delimiter!);
 
-                lastCmdMeta.exitCode = parseInt(payload.exitCode, 10);
+                cmdMeta.exitCode = parseInt(payload.exitCode, 10);
                 sessionMeta.cwd = payload.cwd;
 
-                this.#resolveRun(lastCmdMeta);
+                this.#resolveRun(cmdMeta);
             } catch (err) {
-                this.#rejectRun(lastCmdMeta, err);
+                this.#rejectRun(cmdMeta, err as Error);
             }
         }
     }
@@ -594,10 +628,12 @@ export class SessionManager {
     #rejectRun(cmdMeta: CommandMeta, err: Error): void {
         const reject = cmdMeta.reject;
 
-        cmdMeta.resolve = null;
-        cmdMeta.reject = null;
+        delete cmdMeta.resolve;
+        delete cmdMeta.reject;
 
-        reject(err);
+        if (reject) {
+            reject(err);
+        }
     }
 
     /**
@@ -608,9 +644,11 @@ export class SessionManager {
     #resolveRun(cmdMeta: CommandMeta): void {
         const resolve = cmdMeta.resolve;
 
-        cmdMeta.resolve = null;
-        cmdMeta.reject = null;
+        delete cmdMeta.resolve;
+        delete cmdMeta.reject;
 
-        resolve(cmdMeta);
+        if (resolve) {
+            resolve(cmdMeta);
+        }
     }
 }

@@ -81,10 +81,17 @@ export class WDIOBrowserSession implements BrowserSession {
      * @param name - Optional name to assign to the tab for later reference
      */
     async openTab(name?: string): Promise<void> {
-        await this.#driver.newWindow("about:blank", { "type": "tab" });
-
-        const handle       = await this.#driver.getWindowHandle();
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+        const opened       = await this.#driver.newWindow("about:blank", { "type": "tab" });
+        const handle       = "contextId" in opened ? opened.contextId : opened.handle;
         const tab: TabMeta = name ? { name, handle } : { handle };
+
+        // newWindow() only switches to the new tab in WebDriver Classic sessions;
+        // in BiDi sessions, the driver would otherwise stay on the previous tab
+        await this.#driver.switchToWindow(handle);
 
         this.#tabs.push(tab);
         this.#activeTab = tab;
@@ -101,6 +108,10 @@ export class WDIOBrowserSession implements BrowserSession {
      * @param selector - A 0-based tab index or tab name; omit to close the active tab
      */
     async closeTab(selector?: number | string): Promise<void> {
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
         const targetTab = selector === undefined ? this.#activeTab : this.#findTab(selector);
 
         assert.ok(targetTab, new AssertionError({ "message": "No active tab to close." }));
@@ -149,12 +160,16 @@ export class WDIOBrowserSession implements BrowserSession {
      * tab is the last.
      */
     async switchToNextTab(): Promise<void> {
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
         assert.ok(this.#activeTab, new AssertionError({ "message": "No active tab." }));
 
         const currentIndex = this.#tabs.indexOf(this.#activeTab);
         const nextTab      = this.#tabs[(currentIndex + 1) % this.#tabs.length];
 
-        await this.#driver!.switchToWindow(nextTab.handle);
+        await this.#driver.switchToWindow(nextTab.handle);
         this.#activeTab = nextTab;
     }
 
@@ -163,12 +178,16 @@ export class WDIOBrowserSession implements BrowserSession {
      * current tab is the first.
      */
     async switchToPreviousTab(): Promise<void> {
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
         assert.ok(this.#activeTab, new AssertionError({ "message": "No active tab." }));
 
         const currentIndex = this.#tabs.indexOf(this.#activeTab);
         const prevTab      = this.#tabs[(currentIndex - 1 + this.#tabs.length) % this.#tabs.length];
 
-        await this.#driver!.switchToWindow(prevTab.handle);
+        await this.#driver.switchToWindow(prevTab.handle);
         this.#activeTab = prevTab;
     }
 
@@ -180,9 +199,13 @@ export class WDIOBrowserSession implements BrowserSession {
      * @throws AssertionError If no tab matches the selector
      */
     async switchToTab(selector: number | string): Promise<void> {
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
         const tab = this.#findTab(selector);
 
-        await this.#driver!.switchToWindow(tab.handle);
+        await this.#driver.switchToWindow(tab.handle);
         this.#activeTab = tab;
     }
 
@@ -195,13 +218,17 @@ export class WDIOBrowserSession implements BrowserSession {
      * @throws AssertionError If `width` or `height` is not a positive number.
      */
     async setWindowSize(width: number, height: number): Promise<void> {
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
         assert.ok(width > 0, new AssertionError({ "message": "Width must be a positive number." }));
         assert.ok(
             height > 0,
             new AssertionError({ "message": "Height must be a positive number." }),
         );
 
-        await this.#driver!.setWindowSize(width, height);
+        await this.#driver.setWindowSize(width, height);
     }
 
     /**
@@ -210,7 +237,12 @@ export class WDIOBrowserSession implements BrowserSession {
      * @returns The current window dimensions in pixels
      */
     async getWindowSize(): Promise<{ width: number; height: number }> {
-        return this.#driver!.getWindowSize();
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+
+        return this.#driver.getWindowSize();
     }
 
     /**
@@ -219,35 +251,60 @@ export class WDIOBrowserSession implements BrowserSession {
      * @param url - The URL to navigate to
      */
     async navigateTo(url: URL): Promise<void> {
-        await this.#driver!.url(url.href);
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+
+        await this.#driver.url(url.href);
     }
 
     /**
      * Return the current URL of the active browser tab.
      */
     async getURL(): Promise<string> {
-        return this.#driver!.getUrl();
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+
+        return this.#driver.getUrl();
     }
 
     /**
      * Reload the current page in the active browser tab.
      */
     async refresh(): Promise<void> {
-        await this.#driver!.refresh();
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+
+        await this.#driver.refresh();
     }
 
     /**
      * Navigate back to the previous page in the browser history.
      */
     async back(): Promise<void> {
-        await this.#driver!.back();
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+
+        await this.#driver.back();
     }
 
     /**
      * Navigate forward to the next page in the browser history.
      */
     async forward(): Promise<void> {
-        await this.#driver!.forward();
+        assert.ok(
+            this.#driver,
+            new AssertionError({ "message": "No webdriver session available." }),
+        );
+
+        await this.#driver.forward();
     }
 
     /**

@@ -4,6 +4,9 @@ import { QuickRef } from "@specify-bdd/quick-ref";
 import { SpecifyWorld } from "@/lib/SpecifyWorld";
 import waitFor          from "@/lib/waitFor";
 
+import type { IWorldOptions } from "@cucumber/cucumber";
+import type { CoreConfig    } from "@/types";
+
 const { mockWorld } = vi.hoisted(() => {
     return { "mockWorld": vi.fn() };
 });
@@ -20,7 +23,7 @@ vi.mock("@specify-bdd/quick-ref");
 vi.mock("@/lib/waitFor");
 
 describe("Specify World", () => {
-    const opts = {};
+    const opts = {} as IWorldOptions;
 
     let world: SpecifyWorld;
 
@@ -49,9 +52,10 @@ describe("Specify World", () => {
             });
 
             it("is read-only", () => {
-                expect(() => (world.quickRef = new QuickRef())).toThrow(
-                    "Cannot set property quickRef",
-                );
+                expect(() => {
+                    // @ts-expect-error - Testing read-only access
+                    world.quickRef = new QuickRef();
+                }).toThrow("Cannot set property quickRef");
             });
         });
     });
@@ -65,7 +69,7 @@ describe("Specify World", () => {
                 "time": {
                     "implicitWait": 999,
                 },
-            };
+            } as CoreConfig;
 
             world.waitFor(predicate, options);
 

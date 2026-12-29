@@ -6,12 +6,22 @@ import type { BrowserSession } from "@/lib/BrowserSession";
 /** Create a minimal BrowserSession mock for use in SessionManager tests. */
 function makeMockSession(): BrowserSession {
     return {
-        "end":       vi.fn().mockResolvedValue(undefined),
-        "start":     vi.fn().mockResolvedValue(undefined),
-        "openTab":   vi.fn().mockResolvedValue(undefined),
-        "closeTab":  vi.fn().mockResolvedValue(undefined),
-        "tabs":      [],
-        "activeTab": null,
+        "end":                 vi.fn().mockResolvedValue(undefined),
+        "start":               vi.fn().mockResolvedValue(undefined),
+        "openTab":             vi.fn().mockResolvedValue(undefined),
+        "closeTab":            vi.fn().mockResolvedValue(undefined),
+        "tabs":                [],
+        "activeTab":           null,
+        "switchToNextTab":     vi.fn().mockResolvedValue(undefined),
+        "switchToPreviousTab": vi.fn().mockResolvedValue(undefined),
+        "switchToTab":         vi.fn().mockResolvedValue(undefined),
+        "setWindowSize":       vi.fn().mockResolvedValue(undefined),
+        "getWindowSize":       vi.fn().mockResolvedValue({ "width": 1280, "height": 720 }),
+        "navigateTo":          vi.fn().mockResolvedValue(undefined),
+        "getURL":              vi.fn().mockResolvedValue("about:blank"),
+        "refresh":             vi.fn().mockResolvedValue(undefined),
+        "back":                vi.fn().mockResolvedValue(undefined),
+        "forward":             vi.fn().mockResolvedValue(undefined),
     };
 }
 

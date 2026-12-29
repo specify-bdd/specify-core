@@ -86,7 +86,7 @@ describe("TestCommand", () => {
                     });
                     const result = await cmd.execute(userArgs);
 
-                    expect(result.error.message).toBe(
+                    expect(result.error?.message).toBe(
                         "No rerun file provided for rerun execution!",
                     );
                 });
@@ -221,6 +221,19 @@ describe("TestCommand", () => {
                     }),
                 );
             });
+
+            it("tags combined with configured tags", async () => {
+                const userArgs = { "tags": ["@foo"], ...emptyArgs };
+                const cmd      = new TestCommand({ "cucumber": { "tags": "@smoke" } });
+
+                await cmd.execute(userArgs);
+
+                expect(CucumberAPI.loadConfiguration).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        "tags": "(@foo) and (@smoke)",
+                    }),
+                );
+            });
         });
 
         describe("returns", () => {
@@ -274,8 +287,8 @@ describe("TestCommand", () => {
 
                     const res = await cmd.execute(userArgs);
 
-                    expect(res.debug.args).toBe(userArgs);
-                    expect(res.debug.cucumber.runEnvironment).toEqual({
+                    expect(res.debug?.args).toBe(userArgs);
+                    expect(res.debug?.cucumber?.runEnvironment).toEqual({
                         "cwd":   debugOpts.testExecutionContextPath,
                         "debug": debugOpts.debug,
                     });

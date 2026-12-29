@@ -1,11 +1,25 @@
+import { World    } from "@cucumber/cucumber";
 import { QuickRef } from "@specify-bdd/quick-ref";
 
-import { World } from "@cucumber/cucumber";
-import waitFor   from "@/lib/waitFor";
+import waitFor from "@/lib/waitFor";
 
-import type { IWorldOptions  } from "@cucumber/cucumber";
+import type { ITestCaseHookParameter, IWorldOptions } from "@cucumber/cucumber";
+
 import type { WaitForOptions } from "@/lib/waitFor";
 import type { CoreConfig     } from "@/types";
+
+export interface FSData {
+    cwd: string;
+}
+
+export interface PluginData {
+    [index: string]: unknown;
+}
+
+export interface TestCaseData {
+    attempts: Record<string, ITestCaseHookParameter["result"] | object>;
+    pickle: ITestCaseHookParameter["pickle"];
+}
 
 /**
  * Specify's custom Cucumber World class
@@ -13,7 +27,10 @@ import type { CoreConfig     } from "@/types";
 export class SpecifyWorld extends World {
     #quickRef: QuickRef;
 
-    config: CoreConfig;
+    config?: CoreConfig;
+    fs?: FSData;
+    plugins: PluginData;
+    testCase?: TestCaseData;
 
     /**
      * Constructor override which adds a QuickRef handle to the world instance.
@@ -24,6 +41,7 @@ export class SpecifyWorld extends World {
         super(opts);
 
         this.#quickRef = new QuickRef();
+        this.plugins = {};
     }
 
     /**
@@ -41,7 +59,10 @@ export class SpecifyWorld extends World {
         predicate: () => boolean | Promise<boolean>,
         options?: WaitForOptions,
     ): Promise<void> {
-        return waitFor(predicate, { "timeout": this.config.time.implicitWait, ...options });
+        return waitFor(predicate, {
+            "timeout": this.config?.time.implicitWait || 5000,
+            ...options,
+        });
     }
 }
 

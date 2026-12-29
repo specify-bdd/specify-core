@@ -20,8 +20,8 @@ export class RerunFile {
             const contents = await readFile(filepath, { "encoding": "utf8" });
             return contents ? contents.split("\n") : [];
         } catch (error) {
-            if (error.message.includes("no such file or directory")) {
-                throw Error(`No rerun file found at path: ${filepath}`);
+            if (error instanceof Error && error.message.includes("no such file or directory")) {
+                throw Error(`No rerun file found at path: ${filepath}`, { "cause": error });
             } else {
                 throw error;
             }
