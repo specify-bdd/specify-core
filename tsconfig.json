@@ -1,8 +1,9 @@
 {
     "files": [],
     "references": [
-        { "path": "./modules/@specify/quick-ref" },
-        { "path": "./modules/@specify/core" },
-        { "path": "./modules/@specify/plugin-cli" },
+        { "path": "./modules/@specify-bdd/plugin-browser" },
+        { "path": "./modules/@specify-bdd/plugin-cli" },
+        { "path": "./modules/@specify-bdd/quick-ref" },
+        { "path": "./modules/@specify-bdd/specify" },
     ]
 }

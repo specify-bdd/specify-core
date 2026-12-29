@@ -4,7 +4,7 @@ import { join                    } from "node:path";
 import { JsonObject              } from "type-fest";
 
 type Deleter = (path: string) => Promise<void>;
-type DirMaker = (path: string) => Promise<string>;
+type DirMaker = (path: string) => Promise<string | undefined>;
 type Reader = (path: string) => Promise<string>;
 
 interface LoggerOptions {
@@ -37,8 +37,8 @@ export class Logger {
      */
     constructor({ deleter, dirMaker, reader }: LoggerOptions = {}) {
         this.#deleter = deleter ?? unlink;
-        this.#dirMaker = dirMaker ?? ((path) => mkdir(path, { "recursive": true }));
-        this.#reader = reader ?? ((path) => readFile(path, "utf-8"));
+        this.#dirMaker = dirMaker ?? (async (path) => mkdir(path, { "recursive": true }));
+        this.#reader = reader ?? (async (path) => readFile(path, "utf-8"));
     }
 
     /**

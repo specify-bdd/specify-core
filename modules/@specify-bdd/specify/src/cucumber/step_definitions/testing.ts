@@ -7,6 +7,8 @@
 import { defineStep } from "@specify-bdd/specify";
 import assert         from "node:assert/strict";
 
+import type SpecifyWorld from "@/lib/SpecifyWorld";
+
 export function register(): void {
     defineStep("Then there should be (only ){int} parallel worker(s)", passIfNWorkers);
 
@@ -44,7 +46,7 @@ export function register(): void {
  */
 export function passIfNWorkers(workers: number): void {
     assert.equal(
-        parseInt(process.env.CUCUMBER_TOTAL_WORKERS, 10) || 1,
+        parseInt(process.env.CUCUMBER_TOTAL_WORKERS || "1", 10),
         workers,
         "Number of parallel workers did not match expectations.",
     );
@@ -58,9 +60,9 @@ export function passIfNWorkers(workers: number): void {
  *
  * @param attempt - The attempt number to pass
  */
-export function passOnNthAttempt(attempt: number): void {
+export function passOnNthAttempt(this: SpecifyWorld, attempt: number): void {
     assert.equal(
-        Object.keys(this.pickle.attempts).length,
+        Object.keys(this.testCase?.attempts || {}).length,
         attempt,
         "This is not the correct attempt.",
     );

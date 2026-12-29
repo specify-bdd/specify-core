@@ -111,12 +111,16 @@ export class TestCommand extends Command {
             "logPath": mergedOpts.logPath,
         });
 
-        this.cucumber = mergedOpts.cucumber;
-        this.gherkinPaths = mergedOpts.gherkinPaths;
-        this.testExecutionContextPath = mergedOpts.testExecutionContextPath;
+        this.#isRerunExecution = false;
+        this.#rerunFilePath = "";
 
-        // Cucumber formatters ensure that user's test result details are logged
-        // in some permanent form
+        // these type casts are necessary to reassure TS even though the object merge above will ensure we have default values
+        this.cucumber = mergedOpts.cucumber as Partial<IConfiguration>;
+        this.gherkinPaths = mergedOpts.gherkinPaths as string[];
+        this.testExecutionContextPath = mergedOpts.testExecutionContextPath as string;
+
+        // Cucumber formatters ensure that user's test result details are logged in some permanent form
+        this.cucumber.format ??= [];
         this.cucumber.format.push(["json", this.logPath]);
     }
 
@@ -144,7 +148,7 @@ export class TestCommand extends Command {
             const cucumberEnv       = { "cwd": this.testExecutionContextPath, "debug": this.debug };
 
             if (this.debug) {
-                testRes.debug.cucumber = {
+                testRes.debug!.cucumber = {
                     "runConfiguration": cucumberRunConfig,
                     "runEnvironment":   cucumberEnv,
                 };
@@ -155,7 +159,7 @@ export class TestCommand extends Command {
             await RerunFile.makeAbsolute(this.#rerunFilePath, process.cwd());
 
             if (this.debug) {
-                testRes.debug.cucumber.runResult = cucumberRes;
+                testRes.debug!.cucumber!.runResult = cucumberRes;
             }
 
             testRes.ok = cucumberRes.success;
@@ -163,7 +167,11 @@ export class TestCommand extends Command {
                 ? CommandResultStatus.success
                 : CommandResultStatus.failure;
         } catch (err) {
-            if (err.message === "No tests were executed." && this.#isRerunExecution) {
+            if (
+                err instanceof Error &&
+                err.message === "No tests were executed." &&
+                this.#isRerunExecution
+            ) {
                 err.message = "No failed tests to rerun.";
             }
 
@@ -184,35 +192,37 @@ export class TestCommand extends Command {
      * @throws Error
      * If any command line args are invalid for this Command.
      */
-    async #buildCucumberConfig(args: TestCommandArguments): Promise<IConfiguration> {
-        const config = merge({}, this.cucumber);
+    async #buildCucumberConfig(args: TestCommandArguments): Promise<Partial<IConfiguration>> {
+        const config  = merge({}, this.cucumber) as Partial<IConfiguration>;
+        const optKeys = Object.keys(args) as Array<keyof TestCommandArguments>;
 
-        for (const optKey in args) {
+        for (const optKey of optKeys) {
             let optVal = args[optKey];
 
             switch (optKey) {
                 case "parallel":
-                    config.parallel = optVal;
+                    config.parallel = optVal as number;
                     break;
                 case "paths":
-                    config.paths = this.#parsePathArgs(optVal);
+                    config.paths = this.#parsePathArgs(optVal as string[]);
                     break;
                 case "rerun":
                     // this is handled below, needs path complete first
                     break;
                 case "rerunFile":
-                    config.format.push("rerun:" + optVal);
-                    this.#rerunFilePath = optVal;
+                    config.format ??= []; // config.format might not be initialized
+                    config.format.push(("rerun:" + optVal) as string);
+                    this.#rerunFilePath = optVal as string;
                     break;
                 case "retry":
-                    config.retry = optVal;
+                    config.retry = optVal as number;
                     break;
                 case "retryTag":
-                    config.retryTagFilter = optVal;
+                    config.retryTagFilter = optVal as string;
                     break;
                 case "tags":
-                    optVal = Array.isArray(optVal) ? optVal : [optVal];
-                    optVal.push(config.tags);
+                    optVal = Array.isArray(optVal) ? (optVal as string[]) : [optVal as string];
+                    optVal.push(config.tags ?? ""); // config.tags might not be initialized
                     config.tags = this.#parseTagArgs(optVal);
                     break;
                 case "watch":

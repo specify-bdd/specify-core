@@ -1,7 +1,14 @@
 import os         from "node:os";
 import { Logger } from "../Logger";
 
-const testFileFactory = (filename: string) => {
+import type { Mock } from "vitest";
+
+interface TestFile {
+    content: string;
+    json?: { filename: string };
+}
+
+const testFileFactory = (filename: string): Record<string, TestFile> => {
     const json = { filename };
     const path = `/${filename}.json`;
 
@@ -14,11 +21,11 @@ const testFileFactory = (filename: string) => {
 };
 
 describe("Logger", () => {
-    let deleter;
-    let fakeUUID;
+    let deleter: Mock<(path: string) => Promise<void>>;
+    let fakeUUID: ReturnType<typeof crypto.randomUUID>;
     let logger: Logger;
-    let reader;
-    let testFiles = {};
+    let reader: Mock<(path: string) => Promise<string>>;
+    let testFiles: Record<string, TestFile> = {};
 
     beforeEach(() => {
         testFiles = {
@@ -29,7 +36,9 @@ describe("Logger", () => {
         fakeUUID = crypto.randomUUID();
 
         reader = vi.fn(async (path) => testFiles[path].content);
-        deleter = vi.fn(async (path) => delete testFiles[path]);
+        deleter = vi.fn(async (path) => {
+            delete testFiles[path];
+        });
     });
 
     afterEach(() => {
@@ -58,7 +67,7 @@ describe("Logger", () => {
     });
 
     describe("generateTmpLogPath", () => {
-        let expectedPath;
+        let expectedPath: (prefix?: string) => string;
 
         beforeEach(() => {
             expectedPath = (prefix = "cucumber-log") =>
@@ -87,7 +96,7 @@ describe("Logger", () => {
         it("creates the specify subdirectory if it doesnt already exist", async () => {
             let dirExists = false;
 
-            const dirMaker = (path) => {
+            const dirMaker = async (path: string) => {
                 dirExists = true;
                 return path;
             };
@@ -119,7 +128,7 @@ describe("Logger", () => {
         it("deletes the file *after* reading it", async () => {
             vi.useFakeTimers();
 
-            let error;
+            let error: unknown;
 
             const delayedReader = vi.fn(async (path: string) => {
                 await new Promise((res) => setTimeout(res, 100));

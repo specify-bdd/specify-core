@@ -139,7 +139,7 @@ export function defineStep(
  *
  * @param world - A custom world
  */
-export function setWorld(world: WorldLike): void {
+export function setWorld(world: Partial<WorldLike>): void {
     cm.setWorld(world);
 }
 

@@ -9,6 +9,8 @@
 import { defineStep             } from "@specify-bdd/specify";
 import assert, { AssertionError } from "node:assert/strict";
 
+import type { SpecifyWorldWithCLIPlugin } from "@/interfaces/cli";
+
 export function register(): void {
     defineStep(
         "When [I send/the user sends] a {cliSignal} signal to the last command",
@@ -62,9 +64,13 @@ export function register(): void {
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export function execCommand(command: string): void {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
-    this.cli.manager.run(command);
+export function execCommand(this: SpecifyWorldWithCLIPlugin, command: string): void {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
+
+    this.plugins.cli.manager.run(command);
 }
 
 /**
@@ -75,11 +81,21 @@ export function execCommand(command: string): void {
  *
  * @param command - The command to run
  */
-export async function execCommandSync(command: string): Promise<void> {
+export async function execCommandSync(
+    this: SpecifyWorldWithCLIPlugin,
+    command: string,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
+
     execCommand.call(this, command);
     await waitForCommandReturn.call(this);
 
-    this.fs.cwd = this.cli.manager.cwd;
+    if (this.fs && this.plugins.cli.manager.cwd) {
+        this.fs.cwd = this.plugins.cli.manager.cwd;
+    }
 }
 
 /**
@@ -89,9 +105,16 @@ export async function execCommandSync(command: string): Promise<void> {
  *
  * @param signal - The system signal to pass to killCommand()
  */
-export async function sendKillSignal(signal: string): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
-    await this.cli.manager.killCommand({}, signal);
+export async function sendKillSignal(
+    this: SpecifyWorldWithCLIPlugin,
+    signal: string,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
+
+    await this.plugins.cli.manager.killCommand({}, signal);
 }
 
 /**
@@ -104,10 +127,19 @@ export async function sendKillSignal(signal: string): Promise<void> {
  * @throws Error
  * If the actual exit code is different
  */
-export async function verifyExitCode(exitCode: number): Promise<void> {
-    await this.waitFor(() => exitCode === this.cli.manager.exitCode, {
+export async function verifyExitCode(
+    this: SpecifyWorldWithCLIPlugin,
+    exitCode: number,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
+
+    await this.waitFor(() => exitCode === this.plugins.cli.manager?.exitCode, {
         "error": Error(
-            `The command's exit code was not the expected value.\nExpected: ${exitCode}\nActual: ${this.cli.manager.exitCode}`,
+            `The command's exit code was not the expected value.\nExpected: ${exitCode}\n` +
+                `Actual: ${this.plugins.cli.manager?.exitCode}`,
         ),
     });
 }
@@ -125,10 +157,23 @@ export async function verifyExitCode(exitCode: number): Promise<void> {
  * If the last command's execution time is more than the specified number of
  * seconds.
  */
-export async function verifyMaximumElapsedTime(maxTime: number): Promise<void> {
-    await this.cli.manager.waitForReturn();
+export async function verifyMaximumElapsedTime(
+    this: SpecifyWorldWithCLIPlugin,
+    maxTime: number,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
-    const elapsed = this.cli.manager.commandElapsedTime / 1000;
+    await this.plugins.cli.manager.waitForReturn();
+
+    assert.ok(
+        this.plugins.cli.manager.commandElapsedTime,
+        new AssertionError({ "message": "No elapsed time data available." }),
+    );
+
+    const elapsed = this.plugins.cli.manager.commandElapsedTime / 1000;
 
     assert.ok(
         elapsed <= maxTime,
@@ -151,10 +196,23 @@ export async function verifyMaximumElapsedTime(maxTime: number): Promise<void> {
  * If the last command's execution time is less than the specified number of
  * seconds.
  */
-export async function verifyMinimumElapsedTime(minTime: number): Promise<void> {
-    await this.cli.manager.waitForReturn();
+export async function verifyMinimumElapsedTime(
+    this: SpecifyWorldWithCLIPlugin,
+    minTime: number,
+): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
-    const elapsed = this.cli.manager.commandElapsedTime / 1000;
+    await this.plugins.cli.manager.waitForReturn();
+
+    assert.ok(
+        this.plugins.cli.manager.commandElapsedTime,
+        new AssertionError({ "message": "No elapsed time data available." }),
+    );
+
+    const elapsed = this.plugins.cli.manager.commandElapsedTime / 1000;
 
     assert.ok(
         elapsed >= minTime,
@@ -173,9 +231,15 @@ export async function verifyMinimumElapsedTime(minTime: number): Promise<void> {
  * @throws AssertionError
  * If there is no SessionManager initialized.
  */
-export async function waitForCommandReturn(): Promise<void> {
-    assert.ok(this.cli.manager, new AssertionError({ "message": "No shell session initialized." }));
-    await this.cli.manager.waitForReturn();
+export async function waitForCommandReturn(this: SpecifyWorldWithCLIPlugin): Promise<void> {
+    assert.ok(
+        this.plugins.cli.manager,
+        new AssertionError({ "message": "No shell session initialized." }),
+    );
 
-    this.fs.cwd = this.cli.manager.cwd;
+    await this.plugins.cli.manager.waitForReturn();
+
+    if (this.fs && this.plugins.cli.manager.cwd) {
+        this.fs.cwd = this.plugins.cli.manager.cwd;
+    }
 }

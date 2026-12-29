@@ -55,15 +55,7 @@ moduleSrcDirs.forEach((moduleSrcDir) => watchModule(moduleSrcDir));
  ******************************************************************************/
 
 type EventName =
-    | "add"
-    | "addDir"
-    | "all"
-    | "change"
-    | "error"
-    | "raw"
-    | "ready"
-    | "unlink"
-    | "unlinkDir";
+    "add" | "addDir" | "all" | "change" | "error" | "raw" | "ready" | "unlink" | "unlinkDir";
 
 /**
  * Rebuilds the package at the specified path.
