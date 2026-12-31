@@ -20,10 +20,10 @@
   },
   "dependencies": {
     "@specify-bdd/specify": "workspace:^",
-    "webdriverio": "^10.2.0"
+    "webdriverio": "^10.3.0"
   },
   "devDependencies": {
-    "@wdio/types": "^10.2.0",
+    "@wdio/types": "^10.3.0",
     "tsc-alias": "^1.9.12",
     "typescript": "^6.0.3"
   },
