@@ -6,7 +6,7 @@
 
 # Interface: TestCommandResultDebugInfo
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:62](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L62)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:62](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L62)
 
 ## Extends
 
@@ -16,9 +16,9 @@ Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:62](https://git
 
 ### args?
 
-> `optional` **args**: [`TestCommandArguments`](TestCommandArguments.md)
+> `optional` **args?**: [`TestCommandArguments`](TestCommandArguments.md)
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:63](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L63)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:63](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L63)
 
 #### Overrides
 
@@ -28,18 +28,18 @@ Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:63](https://git
 
 ### cucumber?
 
-> `optional` **cucumber**: `object`
+> `optional` **cucumber?**: `object`
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:64](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L64)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:64](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L64)
 
 #### runConfiguration?
 
-> `optional` **runConfiguration**: `IRunConfiguration`
+> `optional` **runConfiguration?**: `IRunConfiguration`
 
 #### runEnvironment?
 
-> `optional` **runEnvironment**: `IRunEnvironment`
+> `optional` **runEnvironment?**: `IRunEnvironment`
 
 #### runResult?
 
-> `optional` **runResult**: `IRunResult`
+> `optional` **runResult?**: `IRunResult`

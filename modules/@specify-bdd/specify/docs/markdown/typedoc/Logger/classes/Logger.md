@@ -6,7 +6,7 @@
 
 # Class: Logger
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:23](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Logger.ts#L23)
+Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:23](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Logger.ts#L23)
 
 Utility for working with temporary Cucumber JSON log files on disk.
 
@@ -18,15 +18,15 @@ behavior can be customized for testing purposes via injected dependencies.
 
 ### Constructor
 
-> **new Logger**(`options`): `Logger`
+> **new Logger**(`options?`): `Logger`
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:38](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Logger.ts#L38)
+Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:38](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Logger.ts#L38)
 
 Create a Logger instance with file system behavior overrides.
 
 #### Parameters
 
-##### options
+##### options?
 
 `LoggerOptions` = `{}`
 
@@ -42,7 +42,7 @@ Overrides for reading, deleting, and creating directories
 
 > **consumeTmpLog**(`path`): `Promise`\<`JsonObject`\>
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:57](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Logger.ts#L57)
+Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:57](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Logger.ts#L57)
 
 Read a JSON log file from disk and delete it afterward.
 
@@ -74,16 +74,16 @@ If the file does not exist or cannot be read/deleted.
 
 ### generateTmpLogPath()
 
-> **generateTmpLogPath**(`prefix`): `Promise`\<`string`\>
+> **generateTmpLogPath**(`prefix?`): `Promise`\<`string`\>
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:96](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Logger.ts#L96)
+Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:96](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Logger.ts#L96)
 
 Generate a unique file path in the system's temp directory
 for writing a JSON log file. Ensures the parent directory exists.
 
 #### Parameters
 
-##### prefix
+##### prefix?
 
 `string` = `"cucumber-log"`
 
@@ -111,7 +111,7 @@ This only creates a path to the file, its does not create the file itself
 
 > **readTmpLog**(`path`): `Promise`\<`JsonObject`\>
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:78](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Logger.ts#L78)
+Defined in: [modules/@specify-bdd/specify/src/lib/Logger.ts:78](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Logger.ts#L78)
 
 Read and parse a JSON log file from disk.
 

@@ -6,7 +6,7 @@
 
 # Interface: TestCommandOptions
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:51](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L51)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:51](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L51)
 
 ## Extends
 
@@ -16,17 +16,17 @@ Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:51](https://git
 
 ### cucumber?
 
-> `optional` **cucumber**: `Partial`\<`IConfiguration`\>
+> `optional` **cucumber?**: `Partial`\<`IConfiguration`\>
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:52](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L52)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:52](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L52)
 
 ***
 
 ### debug?
 
-> `optional` **debug**: `boolean`
+> `optional` **debug?**: `boolean`
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Command.ts:18](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Command.ts#L18)
+Defined in: [modules/@specify-bdd/specify/src/lib/Command.ts:18](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Command.ts#L18)
 
 #### Inherited from
 
@@ -36,17 +36,17 @@ Defined in: [modules/@specify-bdd/specify/src/lib/Command.ts:18](https://github.
 
 ### gherkinPaths?
 
-> `optional` **gherkinPaths**: `string`[]
+> `optional` **gherkinPaths?**: `string`[]
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:53](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L53)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:53](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L53)
 
 ***
 
 ### logPath?
 
-> `optional` **logPath**: `string`
+> `optional` **logPath?**: `string`
 
-Defined in: [modules/@specify-bdd/specify/src/lib/Command.ts:19](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/Command.ts#L19)
+Defined in: [modules/@specify-bdd/specify/src/lib/Command.ts:19](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/Command.ts#L19)
 
 #### Inherited from
 
@@ -56,14 +56,14 @@ Defined in: [modules/@specify-bdd/specify/src/lib/Command.ts:19](https://github.
 
 ### plugins?
 
-> `optional` **plugins**: `string`[]
+> `optional` **plugins?**: `string`[]
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:54](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L54)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:54](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L54)
 
 ***
 
 ### testExecutionContextPath?
 
-> `optional` **testExecutionContextPath**: `string`
+> `optional` **testExecutionContextPath?**: `string`
 
-Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:55](https://github.com/specify-bdd/specify-core/blob/080c97dfd02168d35a02bc314262f4663a80dcd5/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L55)
+Defined in: [modules/@specify-bdd/specify/src/lib/TestCommand.ts:55](https://github.com/specify-bdd/specify-core/blob/8dab8dce2fe8449d460ed2821db3ca1b0b53a346/modules/@specify-bdd/specify/src/lib/TestCommand.ts#L55)
