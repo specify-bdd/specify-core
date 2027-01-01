@@ -34,6 +34,7 @@ export function register(): void {
     addBeforeAllHook(
         async function (this: SpecifyWorld) {
             const modulePaths = await globby(this.parameters.refsPath, {
+                cwd,
                 "absolute":  true,
                 "onlyFiles": true,
             });
